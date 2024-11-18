@@ -6,7 +6,7 @@ import src.Resource;
 
 public class SteelMill extends Building {
     public SteelMill(){
-        super("Steel Mill", 4, 3);
+        super("SteelMill", 4, 3);
     }
     
     @Override

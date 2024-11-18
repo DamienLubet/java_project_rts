@@ -6,12 +6,12 @@ import src.Resource;
 
 public class CementPlant extends Building {
     public CementPlant(){
-        super("Cement Plant", 4, 3);
+        super("CementPlant", 4, 3);
     }
 
     @Override
     public boolean consumption(List<Resource> ressources) {
-        System.out.println("Cement Plant consumes 4 stones, 4 coal");
+        //System.out.println("Cement Plant consumes 4 stones, 4 coal");
         Resource stone = null;
         Resource coal = null;
 
@@ -44,7 +44,7 @@ public class CementPlant extends Building {
         if(!consumption(ressources)){
             return;
         }
-        System.out.println("Cement Plant produces 4 cement");
+        //System.out.println("Cement Plant produces 4 cement");
         for (Resource ressource : ressources) {
             if (ressource.getName().equals("Cement")) {
                 ressource.addAmount(4);

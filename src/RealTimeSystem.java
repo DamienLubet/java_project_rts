@@ -66,7 +66,8 @@ public class RealTimeSystem {
                         String residentName = scanner.next();
                         System.out.print("Le nouvel habitant est-il un travailleur ? (true/false) : ");
                         boolean worker = scanner.nextBoolean();
-                        String buildingName = scanner.nextLine();
+                        System.out.print("Entrez le nom du bâtiment où l’habitant va vivre : ");
+                        String buildingName = scanner.next();
                         Building building = null;
                         for (Building b : gameManager.getBuildings()) {
                             if (b.getName().equals(buildingName)) {

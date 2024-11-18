@@ -115,7 +115,11 @@ public class GameManager {
     public void update(){
         //System.out.println("Updating game state");
         for(Resident resident : residents){
-            resident.FoodConsumption(ressources.get(0));
+            try{
+                resident.FoodConsumption(ressources.get(0));
+            } catch (IllegalArgumentException e){
+                System.out.println(e.getMessage());
+            }
         }
         for(Building building : buildings){
             //consume ressources to produce new ones

@@ -6,7 +6,7 @@ import src.Resource;
 
 public class ToolFactory extends Building {
     public ToolFactory(){
-        super("Tool Factory", 4, 3);
+        super("ToolFactory", 4, 3);
     }
     
     @Override

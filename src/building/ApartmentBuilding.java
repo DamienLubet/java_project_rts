@@ -2,7 +2,7 @@ package src.building;
 
 public class ApartmentBuilding extends Building {
     public ApartmentBuilding(){
-        super("Apartment Building", 3, 2);
+        super("ApartmentBuilding", 3, 2);
     }
     
 }
