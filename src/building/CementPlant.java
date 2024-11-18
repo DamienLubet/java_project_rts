@@ -6,7 +6,7 @@ import src.Resource;
 
 public class CementPlant extends Building {
     public CementPlant(){
-        super("CementPlant", 4, 3);
+        super("CementPlant", 4, 3, 4);
     }
 
     @Override

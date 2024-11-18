@@ -6,12 +6,12 @@ import src.Resource;
 
 public class LumberMill extends Building {
     public LumberMill(){
-        super("LumberMill", 3, 3);
+        super("LumberMill", 3, 3, 4);
     }
 
     @Override
     public boolean consumption(List<Resource> ressources) {
-        System.out.println("Lumber Mill consumes 4 wood");
+        //System.out.println("Lumber Mill consumes 4 wood");
         Resource wood = null;
 
         for (Resource ressource : ressources) {
@@ -39,7 +39,7 @@ public class LumberMill extends Building {
         if(!consumption(ressources)){
             return;
         }
-        System.out.println("Lumber Mill produces 4 lumber");
+        //System.out.println("Lumber Mill produces 4 lumber");
         for (Resource ressource : ressources) {
             if (ressource.getName().equals("Lumber")) {
                 ressource.addAmount(4);

@@ -9,7 +9,7 @@ import java.util.List;
 public class WoodenCabin extends Building {
     List<Resident> residents;
     public WoodenCabin(){
-        super("WoodenCabin", 1, 1);
+        super("Wooden Cabin", 1, 1, 2);
     }
 
     @Override

@@ -11,12 +11,13 @@ public class Building {
     private int timeToBuild;
     private int numberWorkers;
     private int numberResident;
+    private boolean isBuilt = false;
 
-    public Building(String name, int width, int height){
+    public Building(String name, int width, int height, int timeToBuild){
         this.name = name;
         this.width = width;
         this.height = height;
-        
+        this.timeToBuild = timeToBuild;
     }
 
     public boolean consumption(List<Resource> ressource){
@@ -63,7 +64,19 @@ public class Building {
         return new int[]{width, height};
     }
 
-    
+    public boolean isBuilt(){
+        return isBuilt;
+    }
+
+    public void reduceTimeToBuild(){
+        if(timeToBuild > 0){
+            timeToBuild--;
+        }
+        if(timeToBuild == 0){
+            System.out.println("is ready to use");
+            isBuilt = true;
+        }
+    }
 
     
 

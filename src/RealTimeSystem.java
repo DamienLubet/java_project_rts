@@ -75,7 +75,7 @@ public class RealTimeSystem {
                                 break;
                             }
                         }
-                        gameManager.addResident(new Resident(buildingName, worker, building));
+                        gameManager.addResident(new Resident(residentName, worker, building));
                          
                         break;
                     case 'Q':
@@ -95,7 +95,7 @@ public class RealTimeSystem {
         Thread autoRunThread = new Thread(()-> {
             while (true) {
                 try {
-                    Thread.sleep(5000); // Attendre 5 secondes (ajustez selon vos besoins)
+                    Thread.sleep(10000); // Attendre 5 secondes (ajustez selon vos besoins)
                     // Envoyer la commande qui fait évoluer le jeu
                     gameManager.update();
                 } catch (InterruptedException e) {

@@ -6,12 +6,12 @@ import src.Resource;
 
 public class Quarry extends Building {
     public Quarry(){
-        super("Quarry", 2, 2);
+        super("Quarry", 2, 2, 2);
     }
 
     @Override
     public void production(List<Resource> ressources) {
-        System.out.println("Quarry produces 4 stones, 4 iron, 4 coal");
+        //System.out.println("Quarry produces 4 stones, 4 iron, 4 coal");
         for (Resource ressource : ressources) {
             if(ressource.getName().equals("Stone")){
                 ressource.addAmount(4);

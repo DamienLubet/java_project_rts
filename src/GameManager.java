@@ -122,8 +122,13 @@ public class GameManager {
             }
         }
         for(Building building : buildings){
-            //consume ressources to produce new ones
-            building.production(ressources);   
+            if(building.isBuilt()){
+                //consume ressources to produce new ones
+                building.production(ressources);
+            }
+            else{
+                building.reduceTimeToBuild();
+            }   
         }
     }
 }
