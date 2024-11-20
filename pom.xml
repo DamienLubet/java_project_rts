@@ -15,8 +15,19 @@
     <maven.compiler.release>${version.java}</maven.compiler.release>
     <maven.compiler.source>${version.java}</maven.compiler.source>
     <maven.compiler.target>${version.java}</maven.compiler.target>
-    <main.class>src.main.java.RTS.RealTimeSystem</main.class> <!-- Remplacez par le chemin complet si nécessaire -->
+    <main.class>RTS.RealTimeSystem</main.class> <!-- Remplacez par le chemin complet si nécessaire -->
   </properties>
+
+
+  <dependencies>
+    <dependency>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-fxml</artifactId>
+        <version>17</version>
+    </dependency>
+  </dependencies>
+
+
 <build>
   <plugins>
     <plugin>

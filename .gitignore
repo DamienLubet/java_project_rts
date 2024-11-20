@@ -1,0 +1,31 @@
+# Ignore les répertoires de compilation
+/target/
+out/
+
+# Ignore les fichiers de logs
+*.log
+
+# Ignore les fichiers temporaires et de configuration IDE
+.idea/
+*.iml
+*.class
+*.swp
+.DS_Store
+
+# Ignore les fichiers Maven
+.mvn/
+.settings/
+
+# Ignore les fichiers de builds spécifiques au système
+*.war
+*.jar
+*.ear
+
+# Ignore les fichiers générés par OS
+Thumbs.db
+*.DS_Store
+*.project
+*.classpath
+
+# Ignore les fichiers de configuration spécifiques
+*.properties

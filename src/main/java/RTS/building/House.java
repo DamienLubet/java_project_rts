@@ -1,4 +1,4 @@
-package src.main.java.RTS.building;
+package RTS.building;
 
 public class House extends Building {
     
