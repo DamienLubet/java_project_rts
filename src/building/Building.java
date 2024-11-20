@@ -1,7 +1,6 @@
 package src.building;
 
 import java.util.List;
-
 import src.Resource;
 
 public class Building {
@@ -73,7 +72,7 @@ public class Building {
             timeToBuild--;
         }
         if(timeToBuild == 0){
-            System.out.println("is ready to use");
+            //System.out.println("is ready to use");
             isBuilt = true;
         }
     }

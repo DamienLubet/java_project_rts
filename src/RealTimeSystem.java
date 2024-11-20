@@ -1,6 +1,6 @@
 package src;
+import java.util.List;
 import java.util.Scanner;
-
 import src.building.Building;
 
 public class RealTimeSystem {
@@ -64,20 +64,57 @@ public class RealTimeSystem {
                         System.out.println("Ajout d’un habitant...");
                         System.out.print("Entrez le nom de l’habitant : ");
                         String residentName = scanner.next();
-                        System.out.print("Le nouvel habitant est-il un travailleur ? (true/false) : ");
-                        boolean worker = scanner.nextBoolean();
-                        System.out.print("Entrez le nom du bâtiment où l’habitant va vivre : ");
-                        String buildingName = scanner.next();
-                        Building building = null;
-                        for (Building b : gameManager.getBuildings()) {
-                            if (b.getName().equals(buildingName)) {
-                                building = b;
-                                break;
-                            }
+                        System.out.print("Est-ce un travailleur ? (true/false) : ");
+                        boolean isWorker = scanner.nextBoolean();
+
+                        // Filtrer les bâtiments qui peuvent loger des habitants
+                        List<Building> loggableBuildings = gameManager.getBuildings().stream()
+                            .filter(b -> b.getName().equals("House") || b.getName().equals("ApartmentBuilding") ||
+                                         b.getName().equals("WoodenCabin") || b.getName().equals("Farm") || 
+                                         b.getName().equals("Quarry"))
+                            .toList();
+
+                        // Vérifier s'il y a des bâtiments disponibles pour loger les habitants
+                        if (loggableBuildings.isEmpty()) {
+                            System.out.println("Aucun bâtiment disponible pour loger un habitant. Ajoutez d'abord un bâtiment adapté.");
+                            break;
                         }
-                        gameManager.addResident(new Resident(residentName, worker, building));
-                         
+                    
+                        // Afficher la liste des bâtiments disponibles
+                        System.out.println("Liste des bâtiments disponibles pour loger des habitants :");
+                        for (int i = 0; i < loggableBuildings.size(); i++) {
+                            Building b = loggableBuildings.get(i);
+                            System.out.println(i + ": " + b.getName());
+                        }
+                    
+                        // Demander à l'utilisateur de sélectionner un bâtiment
+                        System.out.print("Entrez l'indice du bâtiment où l'habitant doit résider : ");
+                        int buildingIndex = scanner.nextInt();
+                    
+                        // Vérifier si l'indice est valide
+                        if (buildingIndex < 0 || buildingIndex >= loggableBuildings.size()) {
+                            System.out.println("Indice invalide. Retour au menu principal.");
+                            break;
+                        }
+                    
+                        // Associer l'habitant au bâtiment sélectionné
+                        Building home = loggableBuildings.get(buildingIndex);
+                        Resident newResident = new Resident(residentName, isWorker, home);
+                        gameManager.addResident(newResident);
+                        if(isWorker && home != null){
+                            home.addWorker(1);
+                        }
+                    
+                        System.out.println("L'habitant " + residentName + " a été ajouté avec succès au bâtiment " + home.getName() + ".");
                         break;
+                    
+                    case 'F':
+                        System.out.println("Affichage des habitants...");
+                        gameManager.getResidents().forEach(resident -> {
+                            System.out.println(resident.getName() + " (reside à : " + resident.getHome().getName() + ")");
+                        });
+                        break;
+
                     case 'Q':
                         System.out.println("Au revoir !");
                         scanner.close(); // Fermez le scanner avant de quitter le programme

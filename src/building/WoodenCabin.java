@@ -1,15 +1,12 @@
 package src.building;
 
-import src.Resident;
-import src.Resource;
-
 import java.util.List;
+import src.Resource;
 
 
 public class WoodenCabin extends Building {
-    List<Resident> residents;
     public WoodenCabin(){
-        super("Wooden Cabin", 1, 1, 2);
+        super("WoodenCabin", 1, 1, 2);
     }
 
     @Override
