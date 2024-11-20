@@ -1,4 +1,4 @@
-package src.building;
+package src.main.java.RTS.building;
 
 public class ApartmentBuilding extends Building {
     public ApartmentBuilding(){

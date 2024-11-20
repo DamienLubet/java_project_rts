@@ -1,8 +1,8 @@
-package src.building;
+package src.main.java.RTS.building;
 
 import java.util.List;
 
-import src.Resource;
+import src.main.java.RTS.Resource;
 
 public class CementPlant extends Building {
     public CementPlant(){

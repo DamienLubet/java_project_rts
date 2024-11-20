@@ -1,5 +1,5 @@
-package src;
-import src.building.Building;
+package src.main.java.RTS;
+import src.main.java.RTS.building.Building;
 
 public class Map {
     private final int width;

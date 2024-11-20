@@ -1,16 +1,16 @@
-package src;
+package src.main.java.RTS;
 import java.util.List;
 
-import src.building.ApartmentBuilding;
-import src.building.Building;
-import src.building.CementPlant;
-import src.building.Farm;
-import src.building.House;
-import src.building.LumberMill;
-import src.building.Quarry;
-import src.building.SteelMill;
-import src.building.ToolFactory;
-import src.building.WoodenCabin;
+import src.main.java.RTS.building.ApartmentBuilding;
+import src.main.java.RTS.building.Building;
+import src.main.java.RTS.building.CementPlant;
+import src.main.java.RTS.building.Farm;
+import src.main.java.RTS.building.House;
+import src.main.java.RTS.building.LumberMill;
+import src.main.java.RTS.building.Quarry;
+import src.main.java.RTS.building.SteelMill;
+import src.main.java.RTS.building.ToolFactory;
+import src.main.java.RTS.building.WoodenCabin;
 
 import java.util.ArrayList;
 

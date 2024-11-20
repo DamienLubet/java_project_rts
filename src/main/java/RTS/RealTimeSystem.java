@@ -1,7 +1,7 @@
-package src;
+package src.main.java.RTS;
 import java.util.List;
 import java.util.Scanner;
-import src.building.Building;
+import src.main.java.RTS.building.Building;
 
 public class RealTimeSystem {
     public static void main(String[] args) {

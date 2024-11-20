@@ -1,4 +1,4 @@
-package src;
+package src.main.java.RTS;
 public class Resource{
     private String name;
     private int quantity;
