@@ -9,7 +9,7 @@ public class RealTimeSystem {
         Scanner scanner = new Scanner(System.in);
         // Initialise le jeu
         Map map = new Map(10,10); 
-        GameManager gameManager = new GameManager(map);
+        GameManager gameManager = GameManager.getInstance(map);
         
         
         // Lire le choix de l’utilisateur et traiter la commande

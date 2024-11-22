@@ -3,6 +3,7 @@ import java.util.List;
 
 import RTS.building.ApartmentBuilding;
 import RTS.building.Building;
+import RTS.building.BuildingFactory;
 import RTS.building.CementPlant;
 import RTS.building.Farm;
 import RTS.building.House;
@@ -16,11 +17,12 @@ import java.util.ArrayList;
 
 public class GameManager {
     private final Map map;
+    private static GameManager instance;
     private List<Building> buildings;
     private List<Resident> residents;
     private List<Resource> ressources;
 
-    public GameManager(Map map){
+    private GameManager(Map map){
         this.map = map;
         buildings = new ArrayList<>();
         residents = new ArrayList<>();
@@ -28,59 +30,35 @@ public class GameManager {
         
     }
 
+    public static GameManager getInstance(Map map) {
+        if (instance == null) {
+            instance = new GameManager(map);
+        }
+        return instance;
+    }
+
     public List<Resource> setupRessource(){
         List<Resource> ressources = new ArrayList<>();
         String[] ressourceNames = {"Food", "Wood", "Stone", "Coal", "Iron", "Steel", "Cement", "Lumber", "Tools"};
-        int[] ressourceQuantities = {100, 200, 50, 0, 0, 0, 0, 0, 0};
+        int[] ressourceQuantities = {100, 200, 0, 0, 0, 0, 0, 0, 0};
     
         for (int i = 0; i < ressourceNames.length; i++) {
             ressources.add(new Resource(ressourceNames[i], ressourceQuantities[i]));
         }
-    
         return ressources;
     }
 
     // build a building at the given coordinates on the map
     public void build(String buildingName, int x, int y){
-        Building building = null;
-        switch(buildingName){
-            case "WoodenCabin":
-                building = new WoodenCabin();
-                break;
-            case "SteelMill":
-                building = new SteelMill();
-                break;
-            case "CementPlant":
-                building = new CementPlant();
-                break;
-            case "ToolFactory":
-                building = new ToolFactory();
-                break;
-            case "ApartmentBuilding":
-                building = new ApartmentBuilding();
-                break;
-            case "Farm":
-                building = new Farm();
-                break;
-            case "House":
-                building = new House();
-                break;
-            case "Quarry":
-                building = new Quarry();
-                break;
-            case "LumberMill":
-                building = new LumberMill();
-                break;
-            default:
-                System.out.println("Building not found");
-        }
-        if(building != null){
-            try{
+        try{
+            Building building = BuildingFactory.build(buildingName, this.ressources);
+            if(building != null){
                 addBuilding(building, x, y);
-            }catch(IllegalArgumentException e){
-                System.out.println(e.getMessage());
             }
+        }catch(IllegalArgumentException e){
+            System.out.println(e.getMessage());
         }
+        
     }
 
     public Map getMap(){
