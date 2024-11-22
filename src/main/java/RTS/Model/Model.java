@@ -1,28 +1,21 @@
-package RTS;
+package RTS.Model;
+import java.util.ArrayList;
 import java.util.List;
 
-import RTS.building.ApartmentBuilding;
+import RTS.Map;
+import RTS.Resident;
+import RTS.Resource;
 import RTS.building.Building;
 import RTS.building.BuildingFactory;
-import RTS.building.CementPlant;
-import RTS.building.Farm;
-import RTS.building.House;
-import RTS.building.LumberMill;
-import RTS.building.Quarry;
-import RTS.building.SteelMill;
-import RTS.building.ToolFactory;
-import RTS.building.WoodenCabin;
 
-import java.util.ArrayList;
-
-public class GameManager {
+public class Model {
     private final Map map;
-    private static GameManager instance;
+    private static Model instance;
     private List<Building> buildings;
     private List<Resident> residents;
     private List<Resource> ressources;
 
-    private GameManager(Map map){
+    private Model(Map map){
         this.map = map;
         buildings = new ArrayList<>();
         residents = new ArrayList<>();
@@ -30,9 +23,9 @@ public class GameManager {
         
     }
 
-    public static GameManager getInstance(Map map) {
+    public static Model getInstance(Map map) {
         if (instance == null) {
-            instance = new GameManager(map);
+            instance = new Model(map);
         }
         return instance;
     }

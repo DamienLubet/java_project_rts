@@ -1,6 +1,8 @@
 package RTS;
 import java.util.List;
 import java.util.Scanner;
+
+import RTS.Model.Model;
 import RTS.building.Building;
 
 public class RealTimeSystem {
@@ -9,7 +11,7 @@ public class RealTimeSystem {
         Scanner scanner = new Scanner(System.in);
         // Initialise le jeu
         Map map = new Map(10,10); 
-        GameManager gameManager = GameManager.getInstance(map);
+        Model gameManager = Model.getInstance(map);
         
         
         // Lire le choix de l’utilisateur et traiter la commande

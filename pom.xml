@@ -3,11 +3,13 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>project.rts</groupId>
-  <artifactId>java_project_rts</artifactId>
+  <groupId>mvcExample</groupId>
+  <artifactId>RTS</artifactId>
   <version>1.0-SNAPSHOT</version>
 
-  <name>RTS</name>
+  <name>JAVA_PROJECT_RTS</name>
+  <!-- FIXME change it to the project's website -->
+  <url>http://www.example.com</url>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -15,9 +17,8 @@
     <maven.compiler.release>${version.java}</maven.compiler.release>
     <maven.compiler.source>${version.java}</maven.compiler.source>
     <maven.compiler.target>${version.java}</maven.compiler.target>
-    <main.class>RTS.RealTimeSystem</main.class> <!-- Remplacez par le chemin complet si nécessaire -->
+    <main.class>RTS.Main</main.class>
   </properties>
-
 
   <dependencies>
     <dependency>
@@ -25,10 +26,10 @@
         <artifactId>javafx-fxml</artifactId>
         <version>17</version>
     </dependency>
+
   </dependencies>
 
-
-<build>
+  <build>
   <plugins>
     <plugin>
         <groupId>org.codehaus.mojo</groupId>
@@ -65,5 +66,4 @@
     </plugin>
   </plugins>
   </build>
-
 </project>
