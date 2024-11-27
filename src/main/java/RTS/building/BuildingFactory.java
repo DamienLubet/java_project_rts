@@ -1,11 +1,14 @@
 package RTS.building;
 
 import java.util.List;
-
+import RTS.Map;
 import RTS.Resource;
 
 public class BuildingFactory {
-    public static Building build(String buildingName, List<Resource> ressources) {
+    // build a building at the given coordinates on the map
+    // if the required resources are available
+    // and if it's possible to build the building at the given coordinates
+    public static Building build(String buildingName, List<Resource> ressources, Map map, int x, int y) {
         Resource wood = null;
         Resource stone = null;
 
@@ -18,7 +21,6 @@ public class BuildingFactory {
                 stone = ressource;
             }
         }
-
         int requiredWood = 0;
         int requiredStone = 0;
         Building building = null;
@@ -82,6 +84,7 @@ public class BuildingFactory {
                     return null;
             }
 
+            map.addBuilding(building, x, y);
             // Vérifier les ressources disponibles
             if ((wood != null && wood.getQuantity() < requiredWood) ||
                 (stone != null && stone.getQuantity() < requiredStone)) {
@@ -99,8 +102,8 @@ public class BuildingFactory {
             return building;
 
         } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-            return null;
+            throw new IllegalArgumentException(e.getMessage());
+            
         }
     }
 }

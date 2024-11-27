@@ -6,7 +6,7 @@ import RTS.Resource;
 
 public class CementPlant extends Building {
     public CementPlant(){
-        super("CementPlant", 4, 3, 4);
+        super("CementPlant", 4, 3, 4, 0, 10);
     }
 
     @Override
@@ -41,6 +41,7 @@ public class CementPlant extends Building {
 
     @Override
     public void production(List<Resource> ressources) {
+        
         if(!consumption(ressources)){
             return;
         }

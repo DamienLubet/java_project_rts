@@ -33,7 +33,7 @@ public class Model {
     public List<Resource> setupRessource(){
         List<Resource> ressources = new ArrayList<>();
         String[] ressourceNames = {"Food", "Wood", "Stone", "Coal", "Iron", "Steel", "Cement", "Lumber", "Tools"};
-        int[] ressourceQuantities = {100, 200, 0, 0, 0, 0, 0, 0, 0};
+        int[] ressourceQuantities = {1, 200, 0, 0, 0, 0, 0, 0, 0};
     
         for (int i = 0; i < ressourceNames.length; i++) {
             ressources.add(new Resource(ressourceNames[i], ressourceQuantities[i]));
@@ -44,13 +44,36 @@ public class Model {
     // build a building at the given coordinates on the map
     public void build(String buildingName, int x, int y){
         try{
-            Building building = BuildingFactory.build(buildingName, this.ressources);
+            // create a new building and add it to the map if possible
+            Building building = BuildingFactory.build(buildingName, this.ressources, this.map, x, y);
             if(building != null){
-                addBuilding(building, x, y);
+                buildings.add(building);
+                while(building.getNumberResident() < building.getMinResident()){
+                    Resident resident = new Resident(null, building);
+                    addResident(resident);
+                    System.out.println("add one resident to building " + buildingName);
+                }
+                while(building.getNumberWorker() < building.getMinWorker()){
+                    boolean workerAssigned = false;
+                    for(Resident resident : residents){
+                        if(!resident.isWorking()){
+                            resident.setWorkAt(building);
+                            building.addWorker(1);
+                            System.out.println("add one worker to building " + buildingName);
+                            workerAssigned = true;
+                            break;
+                        }
+                    }
+                    if(!workerAssigned){
+                        System.out.println("add one resident that will work here" + buildingName);
+                        Resident resident = new Resident(building, building);
+                        addResident(resident);
+                    }
+                }
+                System.out.println("Building " + buildingName + " at " + x + ", " + y + "with " + building.getNumberResident() + " residents");
             }
         }catch(IllegalArgumentException e){
-            System.out.println(e.getMessage());
-        }
+            throw new IllegalArgumentException(e.getMessage());}
         
     }
 
@@ -75,7 +98,7 @@ public class Model {
     }
 
     public void addResident(Resident resident){
-        resident.getHome().addResident(1);
+        resident.getHome().addResident(resident);
         if(resident.isWorking()){
             resident.getHome().addWorker(1);
         }
@@ -84,18 +107,18 @@ public class Model {
 
 
     public void update(){
-        //System.out.println("Updating game state");
-        for(Resident resident : residents){
-            try{
-                resident.FoodConsumption(ressources.get(0));
-            } catch (IllegalArgumentException e){
-                System.out.println(e.getMessage());
-            }
-        }
         for(Building building : buildings){
             if(building.isBuilt()){
-                //consume ressources to produce new ones
-                building.production(ressources);
+                for(Resident resident : building.getResidents()){
+                    try{
+                        // resident consumes his food and produces resources at the building he works at
+                        resident.FoodConsumption(ressources.get(0));
+                        building.production(ressources);
+                    } catch (IllegalArgumentException e){
+                        System.out.println(e.getMessage());
+                        break;
+                    }
+                }
             }
             else{
                 building.reduceTimeToBuild();

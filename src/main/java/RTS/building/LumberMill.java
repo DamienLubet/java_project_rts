@@ -6,7 +6,7 @@ import RTS.Resource;
 
 public class LumberMill extends Building {
     public LumberMill(){
-        super("LumberMill", 3, 3, 4);
+        super("LumberMill", 3, 3, 4, 0, 10);
     }
 
     @Override

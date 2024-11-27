@@ -19,11 +19,14 @@ public class Controller {
         // Action pour afficher la carte
         view.getDisplayMapButton().setOnAction(event -> displayMap());
 
-        // Action pour ajouter une ressource
-        view.getAddResourceButton().setOnAction(event -> addResource());
+        // Mettre à jour l'affichage des ressources
+        view.getAddResourceButton().setOnAction(event -> GetResource());
 
         // Action pour construire un bâtiment
         view.getBuildButton().setOnAction(event -> buildBuilding());
+
+        // Action pour afficher les residents
+        view.GetResidentButton().setOnAction(event -> displayResidents());
     }
 
     // Méthode pour afficher la carte
@@ -33,9 +36,9 @@ public class Controller {
     }
 
     // Méthode pour ajouter une ressource
-    private void addResource() {
-        System.out.println("Ajout de ressources...");
-        model.getRessources().get(0).addAmount(10); // Exemple : ajouter 10 unités à la première ressource
+    private void GetResource() {
+        System.out.println("Récupération de ressources...");
+        model.getRessources(); // Exemple : ajouter 10 unités à la première ressource
         updateResourcesLabel();
     }
 
@@ -57,6 +60,16 @@ public class Controller {
         model.getRessources().forEach(resource -> 
             resourcesText.append(resource.getName()).append(": ").append(resource.getQuantity()).append("\n")
         );
+        view.getResourcesLabel().setText(resourcesText.toString());
+    }
+
+    private void displayResidents() {
+        System.out.println("Affichage des habitants...");
+        StringBuilder resourcesText = new StringBuilder("Habitant :\n");
+        model.getResidents().forEach(resident -> {
+            resourcesText.append(resident.getName()).append(": live at").append(resident.getHome().getName()).append(": work at").append(resident.getWork().getName()).append("\n");
+            System.out.println("Habitant : " + resident.getHome().getName());
+        });
         view.getResourcesLabel().setText(resourcesText.toString());
     }
 }

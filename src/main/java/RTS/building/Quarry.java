@@ -6,7 +6,7 @@ import RTS.Resource;
 
 public class Quarry extends Building {
     public Quarry(){
-        super("Quarry", 2, 2, 2);
+        super("Quarry", 2, 2, 2, 2, 30);
     }
 
     @Override

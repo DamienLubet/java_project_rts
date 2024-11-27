@@ -6,7 +6,7 @@ import RTS.Resource;
 
 public class SteelMill extends Building {
     public SteelMill(){
-        super("SteelMill", 4, 3, 6);
+        super("SteelMill", 4, 3, 6, 0, 40);
     }
     
     @Override

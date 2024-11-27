@@ -7,7 +7,7 @@ import RTS.Resource;
 
 public class WoodenCabin extends Building {
     public WoodenCabin(){
-        super("WoodenCabin", 1, 1, 2);
+        super("WoodenCabin", 1, 1, 2, 2, 2);
     }
 
     @Override
