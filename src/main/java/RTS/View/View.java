@@ -1,59 +1,72 @@
 package RTS.View;
 
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 public class View {
 
-    private Label resourcesLabel;
-    private Button displayMapButton;
-    private Button addResourceButton;
-    private Button buildButton;
-    private VBox layout;
-    private Button getResidentButton;
-
+    private final Canvas canvas; // Canvas pour dessiner la carte
+    private final GraphicsContext gc; // Contexte graphique pour dessiner sur le canvas
+    private final Button buildButton; // Bouton "Construire un bâtiment"
+    private final Button addResidentButton; // Bouton "Ajouter un habitant"
+    private final Button showResourcesButton; // Bouton "Afficher les ressources"
 
     public View(Stage stage) {
-        // Initialisation des éléments de l'interface utilisateur
-        resourcesLabel = new Label("Ressources disponibles :");
-        displayMapButton = new Button("Afficher la carte");
-        addResourceButton = new Button("Afficher les ressources");
+        // Initialisation du canvas (taille fixe pour la fenêtre)
+        canvas = new Canvas(800, 800);
+        gc = canvas.getGraphicsContext2D();
+
+        // Création des boutons
         buildButton = new Button("Construire un bâtiment");
-        getResidentButton = new Button("Afficher les residents");
+        addResidentButton = new Button("Ajouter un habitant");
+        showResourcesButton = new Button("Afficher les ressources");
 
+        // Mise en page pour les boutons
+        HBox buttonLayout = new HBox(10); // Espacement de 10 pixels entre les boutons
+        buttonLayout.getChildren().addAll(buildButton, addResidentButton, showResourcesButton);
 
-        // Mise en page
-        layout = new VBox(10); // Espacement entre les éléments
-        layout.getChildren().addAll(resourcesLabel, displayMapButton, addResourceButton, buildButton, getResidentButton);
+        // Mise en page principale
+        BorderPane layout = new BorderPane();
+        layout.setCenter(canvas); // La carte au centre
+        layout.setBottom(buttonLayout); // Les boutons en bas
 
         // Création de la scène et affichage
-        Scene scene = new Scene(layout, 800, 800); // Largeur et hauteur de la fenêtre
-        stage.setTitle("Menu de Gestion");
+        Scene scene = new Scene(layout, 800, 850); // Dimensions de la fenêtre ajustées pour inclure les boutons
+        stage.setTitle("Carte du Jeu");
         stage.setScene(scene);
         stage.show();
     }
 
-    // Getters pour les composants interactifs
-    public Label getResourcesLabel() {
-        return resourcesLabel;
+    // Méthode pour dessiner une carte avec des tuiles
+    public void drawMap(int width, int height, String tilePath) {
+        // Charge l'image des tuiles
+        Image tileImage = new Image(tilePath);
+        double tileSize = 32; // Taille des tuiles en pixels (32x32 par défaut)
+
+        // Boucle pour dessiner les tuiles
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                gc.drawImage(tileImage, x * tileSize, y * tileSize);
+            }
+        }
     }
 
-    public Button GetResidentButton() {
-        return getResidentButton;
-    }
-
-    public Button getDisplayMapButton() {
-        return displayMapButton;
-    }
-
-    public Button getAddResourceButton() {
-        return addResourceButton;
-    }
-
+    // Getters pour accéder aux boutons dans le contrôleur
     public Button getBuildButton() {
         return buildButton;
+    }
+
+    public Button getAddResidentButton() {
+        return addResidentButton;
+    }
+
+    public Button getShowResourcesButton() {
+        return showResourcesButton;
     }
 }

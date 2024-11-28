@@ -3,6 +3,8 @@ package RTS.Controller;
 import RTS.Model.Model;
 import RTS.View.View;
 
+
+
 public class Controller {
 
     private final View view;
@@ -11,65 +13,40 @@ public class Controller {
     public Controller(View view, Model model) {
         this.view = view;
         this.model = model;
-        initializeViewActions();
-    }
 
-    // Initialise les actions des boutons
-    private void initializeViewActions() {
-        // Action pour afficher la carte
-        view.getDisplayMapButton().setOnAction(event -> displayMap());
+        // Affiche la carte immédiatement après l'initialisation
+        displayMap();
 
-        // Mettre à jour l'affichage des ressources
-        view.getAddResourceButton().setOnAction(event -> GetResource());
-
-        // Action pour construire un bâtiment
-        view.getBuildButton().setOnAction(event -> buildBuilding());
-
-        // Action pour afficher les residents
-        view.GetResidentButton().setOnAction(event -> displayResidents());
+        // Ajout des actions pour les boutons
+        initializeButtonActions();
     }
 
     // Méthode pour afficher la carte
     private void displayMap() {
         System.out.println("Affichage de la carte...");
-        model.getMap().printMap();
+        int mapWidth = 25;
+        int mapHeight = 25;
+        String tilePath = getClass().getResource("/Sprites/grass.png").toExternalForm();
+
+        view.drawMap(mapWidth, mapHeight, tilePath);
     }
 
-    // Méthode pour ajouter une ressource
-    private void GetResource() {
-        System.out.println("Récupération de ressources...");
-        model.getRessources(); // Exemple : ajouter 10 unités à la première ressource
-        updateResourcesLabel();
+    // Initialisation des actions pour les boutons
+    private void initializeButtonActions() {
+        view.getBuildButton().setOnAction(event -> buildBuilding());
+        view.getAddResidentButton().setOnAction(event -> addResident());
+        view.getShowResourcesButton().setOnAction(event -> showResources());
     }
 
-    // Méthode pour construire un bâtiment
     private void buildBuilding() {
-        System.out.println("Construction d'un bâtiment...");
-        // Exemple de bâtiment ajouté avec des coordonnées fixes
-        try {
-            model.build("WoodenCabin", 2, 2); // Nom et coordonnées du bâtiment
-            System.out.println("Bâtiment construit avec succès !");
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+        System.out.println("Construire un bâtiment");
     }
 
-    // Méthode pour mettre à jour l'affichage des ressources
-    private void updateResourcesLabel() {
-        StringBuilder resourcesText = new StringBuilder("Ressources disponibles :\n");
-        model.getRessources().forEach(resource -> 
-            resourcesText.append(resource.getName()).append(": ").append(resource.getQuantity()).append("\n")
-        );
-        view.getResourcesLabel().setText(resourcesText.toString());
+    private void addResident() {
+        System.out.println("Ajouter un habitant");
     }
 
-    private void displayResidents() {
-        System.out.println("Affichage des habitants...");
-        StringBuilder resourcesText = new StringBuilder("Habitant :\n");
-        model.getResidents().forEach(resident -> {
-            resourcesText.append(resident.getName()).append(": live at").append(resident.getHome().getName()).append(": work at").append(resident.getWork().getName()).append("\n");
-            System.out.println("Habitant : " + resident.getHome().getName());
-        });
-        view.getResourcesLabel().setText(resourcesText.toString());
+    private void showResources() {
+        System.out.println("Afficher les ressources");
     }
 }

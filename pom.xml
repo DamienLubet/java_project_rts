@@ -30,6 +30,18 @@
   </dependencies>
 
   <build>
+  <resources>
+    <resource>
+      <directory>src/main/resources</directory> <!-- Ressources standards -->
+    </resource>
+    <resource>
+      <directory>Sprites</directory> <!-- Dossier Sprites ajouté comme ressource -->
+      <targetPath>Sprites</targetPath>
+      <includes>
+        <include>**/*.png</include> <!-- Inclure tous les fichiers PNG -->
+      </includes>
+    </resource>
+  </resources>
   <plugins>
     <plugin>
         <groupId>org.codehaus.mojo</groupId>
@@ -39,7 +51,7 @@
           <mainClass>${main.class}</mainClass>
         </configuration>
     </plugin>
-      <plugin>
+    <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-assembly-plugin</artifactId>
         <version>2.6</version>
@@ -65,5 +77,6 @@
         </executions>
     </plugin>
   </plugins>
-  </build>
+</build>
+
 </project>

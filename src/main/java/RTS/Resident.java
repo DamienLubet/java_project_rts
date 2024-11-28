@@ -27,7 +27,7 @@ public class Resident {
             this.worker = true;
         }
         this.home = home;
-        this.eat = true;
+        //this.eat = true;
     }
 
     public String getName(){
