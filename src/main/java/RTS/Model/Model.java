@@ -32,10 +32,10 @@ public class Model {
 
     public List<Resource> setupRessource(){
         List<Resource> ressources = new ArrayList<>();
-        String[] ressourceNames = {"Food", "Wood", "Iron"};
-        int[] ressourceQuantities = {1, 200, 0, 0, 0, 0, 0, 0, 0};
+        String[] ressourceNames = {"Food", "Wood", "Iron", "Stone"};
+        int[] ressourceQuantities = {1, 200, 0, 50, 0, 0, 0, 0, 0};
         String[] ressourceIcons = {
-            "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png"
+            "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png", "/Sprites/stone.png"
         };
     
         // Création des ressources avec les noms, quantités et icônes
@@ -79,7 +79,7 @@ public class Model {
                         addResident(resident);
                     }
                 }
-                System.out.println("Building " + buildingName + " at " + x + ", " + y + "with " + building.getNumberResident() + " residents");
+                System.out.println("Building " + buildingName + " at " + x + ", " + y + " with " + building.getNumberResident() + " residents");
             }
         }catch(IllegalArgumentException e){
             throw new IllegalArgumentException(e.getMessage());}

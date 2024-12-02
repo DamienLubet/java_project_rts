@@ -5,7 +5,6 @@ RTS/building/BuildingFactory.class
 RTS/building/Quarry.class
 RTS/building/SteelMill.class
 RTS/building/House.class
-RTS/RealTimeSystemConsole.class
 RTS/Resource.class
 RTS/View/View.class
 RTS/Map.class

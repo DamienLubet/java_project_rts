@@ -13,7 +13,7 @@ public class RealTimeSystem extends Application {
         System.out.println("Démarrage de l'application...");
         View view = new View(stage);
         stage.setTitle("Real Time Strategy Game");
-        Model gameManager = Model.getInstance(new Map(10, 10));
+        Model gameManager = Model.getInstance(new Map(30, 30));
         Thread inputThread = new Thread(()-> {
             System.out.println("Lancement du thread de lecture des commandes...");
             Controller controller = new Controller(view, gameManager);

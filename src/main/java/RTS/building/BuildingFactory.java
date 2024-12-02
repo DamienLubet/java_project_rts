@@ -1,6 +1,7 @@
 package RTS.building;
 
 import java.util.List;
+
 import RTS.Map;
 import RTS.Resource;
 
@@ -88,7 +89,7 @@ public class BuildingFactory {
             // Vérifier les ressources disponibles
             if ((wood != null && wood.getQuantity() < requiredWood) ||
                 (stone != null && stone.getQuantity() < requiredStone)) {
-                throw new IllegalArgumentException("Not enough resources available.");
+                System.out.println("Not enough resources to build " + buildingName);
             }
 
             // Déduire les ressources après validation
