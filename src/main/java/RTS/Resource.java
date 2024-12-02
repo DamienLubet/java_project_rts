@@ -1,12 +1,14 @@
 package RTS;
 
 public class Resource{
-    private String name;
+    private final String name;
     private int quantity;
+    private final String iconPath;
     
-    public Resource(String name, int quantity){
+    public Resource(String name, int quantity, String iconPath){
         this.name = name;
         this.quantity = quantity;
+        this.iconPath = iconPath;
     }
 
     public String getName(){
@@ -15,6 +17,10 @@ public class Resource{
 
     public int getQuantity(){
         return quantity;
+    }
+
+    public String getIconPath(){
+        return iconPath;
     }
 
     public void addAmount(int amount){

@@ -1,52 +1,55 @@
 package RTS.Controller;
 
+import java.util.List;
+
 import RTS.Model.Model;
+import RTS.Resource;
 import RTS.View.View;
-
-
+import javafx.application.Platform;
 
 public class Controller {
 
     private final View view;
     private final Model model;
+    private final List<Resource> resources;
+
+    // Matrice fixe pour la carte
+    private final int[][] mapLayout = {
+        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+        {1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1},
+        {0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1},
+        {1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1},
+        {1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1},
+        {1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1},
+        {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0},
+        {1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1},
+        {1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1},
+        {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1},
+        {1, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0},
+        {1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1},
+    };
 
     public Controller(View view, Model model) {
         this.view = view;
         this.model = model;
 
-        // Affiche la carte immédiatement après l'initialisation
-        displayMap();
+        // Récupère les ressources depuis le modèle
+        this.resources = model.getRessources();
 
-        // Ajout des actions pour les boutons
-        initializeButtonActions();
+        // Affiche la carte et les ressources au lancement
+        Platform.runLater(() -> {
+            displayMap();
+            displayResources();
+        });
     }
 
-    // Méthode pour afficher la carte
+    // Afficher la carte basée sur la matrice fixe
     private void displayMap() {
-        System.out.println("Affichage de la carte...");
-        int mapWidth = 25;
-        int mapHeight = 25;
-        String tilePath = getClass().getResource("/Sprites/grass.png").toExternalForm();
-
-        view.drawMap(mapWidth, mapHeight, tilePath);
+        view.drawMap(mapLayout);
     }
 
-    // Initialisation des actions pour les boutons
-    private void initializeButtonActions() {
-        view.getBuildButton().setOnAction(event -> buildBuilding());
-        view.getAddResidentButton().setOnAction(event -> addResident());
-        view.getShowResourcesButton().setOnAction(event -> showResources());
-    }
-
-    private void buildBuilding() {
-        System.out.println("Construire un bâtiment");
-    }
-
-    private void addResident() {
-        System.out.println("Ajouter un habitant");
-    }
-
-    private void showResources() {
-        System.out.println("Afficher les ressources");
+    // Afficher les ressources
+    private void displayResources() {
+        view.displayResources(resources);
     }
 }

@@ -32,12 +32,21 @@ public class Model {
 
     public List<Resource> setupRessource(){
         List<Resource> ressources = new ArrayList<>();
-        String[] ressourceNames = {"Food", "Wood", "Stone", "Coal", "Iron", "Steel", "Cement", "Lumber", "Tools"};
+        String[] ressourceNames = {"Food", "Wood", "Iron"};
         int[] ressourceQuantities = {1, 200, 0, 0, 0, 0, 0, 0, 0};
+        String[] ressourceIcons = {
+            "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png"
+        };
     
+        // Création des ressources avec les noms, quantités et icônes
         for (int i = 0; i < ressourceNames.length; i++) {
-            ressources.add(new Resource(ressourceNames[i], ressourceQuantities[i]));
+            ressources.add(new Resource(
+                ressourceNames[i], 
+                ressourceQuantities[i], 
+                getClass().getResource(ressourceIcons[i]).toExternalForm()
+            ));
         }
+
         return ressources;
     }
 
