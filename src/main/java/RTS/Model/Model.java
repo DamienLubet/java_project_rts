@@ -33,7 +33,7 @@ public class Model {
     public List<Resource> setupRessource(){
         List<Resource> ressources = new ArrayList<>();
         String[] ressourceNames = {"Food", "Wood", "Iron", "Stone"};
-        int[] ressourceQuantities = {1, 200, 0, 50, 0, 0, 0, 0, 0};
+        int[] ressourceQuantities = {200, 200, 0, 100, 0, 0, 0, 0, 0};
         String[] ressourceIcons = {
             "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png", "/Sprites/stone.png"
         };
@@ -60,7 +60,7 @@ public class Model {
                 while(building.getNumberResident() < building.getMinResident()){
                     Resident resident = new Resident(null, building);
                     addResident(resident);
-                    System.out.println("add one resident to building " + buildingName);
+                    //System.out.println("add one resident to building " + buildingName);
                 }
                 while(building.getNumberWorker() < building.getMinWorker()){
                     boolean workerAssigned = false;

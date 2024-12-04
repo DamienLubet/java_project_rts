@@ -22,7 +22,13 @@ public class View {
     private final HBox buildingDisplay; // Section pour afficher les bâtiments
     private String selectedBuilding = null;
 
+    // Image pour la tuile "ground"
+    private final Image groundTile;
+
     public View(Stage stage) {
+        // Charger l'image "ground"
+        groundTile = new Image(getClass().getResource("/Sprites/Ground/grass.png").toExternalForm());
+
         // Initialisation du canvas
         canvas = new Canvas(600, 600);
         gc = canvas.getGraphicsContext2D();
@@ -42,31 +48,31 @@ public class View {
         layout.setBottom(buildingDisplay);
 
         // Création de la scène
-        Scene scene = new Scene(layout, 800, 750);
+        Scene scene = new Scene(layout, 600, 600);
         stage.setTitle("Real Time Strategy Game");
         stage.setScene(scene);
-        stage.setMinWidth(700);
-        stage.setMinHeight(900);
+        stage.setMinWidth(800);
+        stage.setMinHeight(750);
         stage.show();
     }
 
     public void drawMap(int[][] mapLayout) {
-        String[] tilePaths = {
-            "/Sprites/Ground/grass.png",
-            "/Sprites/Ground/sand.png"
-        };
-
         double tileSize = 40;
 
         for (int y = 0; y < mapLayout.length; y++) {
             for (int x = 0; x < mapLayout[y].length; x++) {
-                int terrainType = mapLayout[y][x];
-                String tilePath = getClass().getResource(tilePaths[terrainType]).toExternalForm();
-                Image tileImage = new Image(tilePath);
-                gc.drawImage(tileImage, x * tileSize, y * tileSize);
+                // Dessiner la tuile "ground" pour chaque case
+                gc.drawImage(groundTile, x * tileSize, y * tileSize);
             }
         }
         drawGrid(mapLayout[0].length, mapLayout.length, tileSize);
+    }
+
+    public void drawBuilding(int x, int y, String buildingImagePath) {
+        double tileSize = 40;
+        String imagePath = getClass().getResource(buildingImagePath).toExternalForm();
+        Image buildingImage = new Image(imagePath);
+        gc.drawImage(buildingImage, x * tileSize, y * tileSize);
     }
 
     private void drawGrid(int width, int height, double tileSize) {
@@ -118,14 +124,31 @@ public class View {
     public void addCanvasClickListener(Model model) {
         canvas.setOnMouseClicked(event -> {
             if (selectedBuilding != null) {
-                int tileSize = 60;
+                int tileSize = 40;
                 int x = (int) (event.getX() / tileSize);
                 int y = (int) (event.getY() / tileSize);
-                System.out.println("Building name = " + selectedBuilding);
+    
+                System.out.println("Clicked position: (" + x + ", " + y + "), Building: " + selectedBuilding);
+    
+                // Récupérer le nom du bâtiment depuis le chemin de l'image
                 String buildingName = selectedBuilding.substring(selectedBuilding.lastIndexOf("/") + 1, selectedBuilding.lastIndexOf("."));
+                System.out.println("Building name: " + buildingName);
+    
+                // Construire le bâtiment
+                try {
                     model.build(buildingName, x, y);
-                    drawMap(model.getMap().getMapLayout());
-                    selectedBuilding = null;
+                    String buildingImagePath = "/Sprites/Buildings/" + buildingName + ".png"; // Chemin de l'image
+                    drawBuilding(x, y, buildingImagePath); // Mettre à jour uniquement la case
+
+                    // Mettre à jour les ressources affichées
+                     displayResources(model.getRessources());
+
+                    System.out.println("Building " + buildingName + " added successfully at (" + x + ", " + y + ")");
+                } catch (Exception e) {
+                    System.err.println("Error building " + buildingName + ": " + e.getMessage());
+                }
+    
+                selectedBuilding = null; // Réinitialiser la sélection
             }
         });
     }

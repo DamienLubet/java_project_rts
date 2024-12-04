@@ -1,5 +1,8 @@
 package RTS.Controller;
 
+import java.io.File;
+import java.net.URL;
+import java.util.ArrayList;
 import java.util.List;
 
 import RTS.Model.Model;
@@ -33,6 +36,29 @@ public class Controller {
     }
 
     private void displayBuildings() {
-        view.displayBuildings(List.of("/Sprites/Ground/SteelMill.png"));
+        // Charger dynamiquement toutes les images des bâtiments
+        List<String> buildingImages = getBuildingImagePaths("/Sprites/Buildings");
+        view.displayBuildings(buildingImages);
+    }
+
+    private List<String> getBuildingImagePaths(String directoryPath) {
+        List<String> imagePaths = new ArrayList<>();
+        try {
+            URL resource = getClass().getResource(directoryPath);
+            if (resource != null) {
+                File folder = new File(resource.toURI());
+                if (folder.isDirectory()) {
+                    File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
+                    if (files != null) {
+                        for (File file : files) {
+                            imagePaths.add(directoryPath + "/" + file.getName());
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error loading building images: " + e.getMessage());
+        }
+        return imagePaths;
     }
 }
