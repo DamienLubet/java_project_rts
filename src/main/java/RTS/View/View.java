@@ -68,11 +68,13 @@ public class View {
         drawGrid(mapLayout[0].length, mapLayout.length, tileSize);
     }
 
-    public void drawBuilding(int x, int y, String buildingImagePath) {
-        double tileSize = 40;
+    public void drawBuilding(int x, int y, int width, int height, String buildingImagePath) {
+        double tileSize = 40; // Taille d'une tuile
         String imagePath = getClass().getResource(buildingImagePath).toExternalForm();
         Image buildingImage = new Image(imagePath);
-        gc.drawImage(buildingImage, x * tileSize, y * tileSize);
+    
+        // Dessiner une seule image redimensionnée pour occuper toutes les cases nécessaires
+        gc.drawImage(buildingImage, x * tileSize, y * tileSize, width * tileSize, height * tileSize);
     }
 
     private void drawGrid(int width, int height, double tileSize) {
@@ -127,29 +129,34 @@ public class View {
                 int tileSize = 40;
                 int x = (int) (event.getX() / tileSize);
                 int y = (int) (event.getY() / tileSize);
-    
+        
                 System.out.println("Clicked position: (" + x + ", " + y + "), Building: " + selectedBuilding);
-    
-                // Récupérer le nom du bâtiment depuis le chemin de l'image
+        
                 String buildingName = selectedBuilding.substring(selectedBuilding.lastIndexOf("/") + 1, selectedBuilding.lastIndexOf("."));
                 System.out.println("Building name: " + buildingName);
-    
-                // Construire le bâtiment
+        
                 try {
                     model.build(buildingName, x, y);
-                    String buildingImagePath = "/Sprites/Buildings/" + buildingName + ".png"; // Chemin de l'image
-                    drawBuilding(x, y, buildingImagePath); // Mettre à jour uniquement la case
-
+        
+                    // Récupérer la taille du bâtiment
+                    int[] buildingSize = model.getBuildings().get(model.getBuildings().size() - 1).size();
+                    int width = buildingSize[0];
+                    int height = buildingSize[1];
+        
+                    // Dessiner une seule image pour couvrir toutes les cases
+                    String buildingImagePath = "/Sprites/Buildings/" + buildingName + ".png";
+                    drawBuilding(x, y, width, height, buildingImagePath);
+        
                     // Mettre à jour les ressources affichées
-                     displayResources(model.getRessources());
-
+                    displayResources(model.getRessources());
+        
                     System.out.println("Building " + buildingName + " added successfully at (" + x + ", " + y + ")");
                 } catch (Exception e) {
                     System.err.println("Error building " + buildingName + ": " + e.getMessage());
                 }
-    
-                selectedBuilding = null; // Réinitialiser la sélection
+        
+                selectedBuilding = null;
             }
-        });
-    }
+        });        
+    }        
 }

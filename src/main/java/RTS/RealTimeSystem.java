@@ -13,7 +13,7 @@ public class RealTimeSystem extends Application {
         System.out.println("Démarrage de l'application...");
         View view = new View(stage);
         stage.setTitle("Real Time Strategy Game");
-        Model gameManager = Model.getInstance(new Map(30, 30));
+        Model gameManager = Model.getInstance(new Map(15, 15));
         Thread inputThread = new Thread(()-> {
             System.out.println("Lancement du thread de lecture des commandes...");
             Controller controller = new Controller(view, gameManager);
@@ -21,7 +21,7 @@ public class RealTimeSystem extends Application {
         inputThread.setDaemon(true);
         inputThread.start();
 
-        // Lancer un thread pour envoyer automatiquement la commande ’run’ en l’absence d’entr e
+        // Lancer un thread pour envoyer automatiquement la commande ’run’ en l’absence d’entre
         Thread autoRunThread = new Thread(()-> {
             while (true) {
                 try {

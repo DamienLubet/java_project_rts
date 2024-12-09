@@ -32,10 +32,10 @@ public class Model {
 
     public List<Resource> setupRessource(){
         List<Resource> ressources = new ArrayList<>();
-        String[] ressourceNames = {"Food", "Wood", "Iron", "Stone"};
-        int[] ressourceQuantities = {200, 200, 0, 100, 0, 0, 0, 0, 0};
+        String[] ressourceNames = {"Food", "Wood", "Iron", "Stone","Coal", "Steel"};
+        int[] ressourceQuantities = {200, 100, 0, 100, 50, 0, 0, 0, 0};
         String[] ressourceIcons = {
-            "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png", "/Sprites/stone.png"
+            "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png", "/Sprites/stone.png", "/Sprites/coal.png", "/Sprites/steel.png"
         };
     
         // Création des ressources avec les noms, quantités et icônes
@@ -134,4 +134,5 @@ public class Model {
             }   
         }
     }
+
 }
