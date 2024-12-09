@@ -4,6 +4,8 @@ import java.util.List;
 
 import RTS.Model.Model;
 import RTS.Resource;
+import RTS.building.Building;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -14,7 +16,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
-public class View {
+public class View implements Observer {
 
     private final Canvas canvas;
     private final GraphicsContext gc;
@@ -123,6 +125,19 @@ public class View {
         this.selectedBuilding = buildingName;
     }
 
+    public void updateBuildingTimer(Building building, int x, int y, int timeRemaining) {
+        Platform.runLater(() -> {
+            Label timerLabel = new Label("Construction: " + timeRemaining + "s");
+            timerLabel.setStyle("-fx-text-fill: red; -fx-font-size: 14px;");
+            // Positionnement de l'étiquette à la bonne place (par exemple près du bâtiment)
+            resourceDisplay.getChildren().add(timerLabel);
+    
+            if (timeRemaining == 0) {
+                resourceDisplay.getChildren().remove(timerLabel); // Retirer le timer à la fin
+            }
+        });
+    }
+
     public void addCanvasClickListener(Model model) {
         canvas.setOnMouseClicked(event -> {
             if (selectedBuilding != null) {
@@ -130,22 +145,11 @@ public class View {
                 int x = (int) (event.getX() / tileSize);
                 int y = (int) (event.getY() / tileSize);
         
-                System.out.println("Clicked position: (" + x + ", " + y + "), Building: " + selectedBuilding);
-        
                 String buildingName = selectedBuilding.substring(selectedBuilding.lastIndexOf("/") + 1, selectedBuilding.lastIndexOf("."));
-                System.out.println("Building name: " + buildingName);
-        
+
                 try {
-                    model.build(buildingName, x, y);
-        
-                    // Récupérer la taille du bâtiment
-                    int[] buildingSize = model.getBuildings().get(model.getBuildings().size() - 1).size();
-                    int width = buildingSize[0];
-                    int height = buildingSize[1];
-        
-                    // Dessiner une seule image pour couvrir toutes les cases
-                    String buildingImagePath = "/Sprites/Buildings/" + buildingName + ".png";
-                    drawBuilding(x, y, width, height, buildingImagePath);
+                    Building building = model.build(buildingName, x, y);
+                    model.startBuildingConstruction(building, x, y, this);
         
                     // Mettre à jour les ressources affichées
                     displayResources(model.getRessources());
@@ -158,5 +162,13 @@ public class View {
                 selectedBuilding = null;
             }
         });        
-    }        
+    }
+
+    @Override
+    public void update(Model model) {
+            // Mettre à jour l'affichage
+            displayResources(model.getRessources());
+
+
+    }
 }

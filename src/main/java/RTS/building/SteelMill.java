@@ -27,7 +27,7 @@ public class SteelMill extends Building {
             return false;
         }
         if(iron.getQuantity() < 4 || coal.getQuantity() < 2){
-            System.out.println("Not enough resources.");
+            System.out.println("Not enough resources SteelMill.");
             return false;
         }
         iron.removeAmount(4);

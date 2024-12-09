@@ -56,8 +56,8 @@ public class Resident {
 
     public void FoodConsumption(Resource food){
         if(food.getQuantity() < 1){
-            
-            throw new IllegalArgumentException("Not enough food");
+            //throw new IllegalArgumentException("Not enough food");
+            return;
         }
         food.removeAmount(1);
         

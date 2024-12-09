@@ -1,25 +1,32 @@
 package RTS.Model;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import RTS.Map;
 import RTS.Resident;
 import RTS.Resource;
+import RTS.View.Observer;
+import RTS.View.View;
 import RTS.building.Building;
 import RTS.building.BuildingFactory;
+import javafx.application.Platform;
 
-public class Model {
+public class Model implements Subject {
     private final Map map;
     private static Model instance;
     private List<Building> buildings;
     private List<Resident> residents;
     private List<Resource> ressources;
+    private List<Observer> observers;
 
     private Model(Map map){
         this.map = map;
         buildings = new ArrayList<>();
         residents = new ArrayList<>();
         ressources = setupRessource();
+        observers = new ArrayList<>();
         
     }
 
@@ -33,7 +40,7 @@ public class Model {
     public List<Resource> setupRessource(){
         List<Resource> ressources = new ArrayList<>();
         String[] ressourceNames = {"Food", "Wood", "Iron", "Stone","Coal", "Steel"};
-        int[] ressourceQuantities = {200, 100, 0, 100, 50, 0, 0, 0, 0};
+        int[] ressourceQuantities = {200, 150, 500, 100, 500, 50};
         String[] ressourceIcons = {
             "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png", "/Sprites/stone.png", "/Sprites/coal.png", "/Sprites/steel.png"
         };
@@ -51,40 +58,44 @@ public class Model {
     }
 
     // build a building at the given coordinates on the map
-    public void build(String buildingName, int x, int y){
-        try{
-            // create a new building and add it to the map if possible
+    public Building build(String buildingName, int x, int y) {
+        try {
+            // Crée un nouveau bâtiment et l'ajoute à la carte si possible
             Building building = BuildingFactory.build(buildingName, this.ressources, this.map, x, y);
-            if(building != null){
+            if (building != null) {
                 buildings.add(building);
-                while(building.getNumberResident() < building.getMinResident()){
+    
+                // Ajouter les résidents requis
+                while (building.getNumberResident() < building.getMinResident()) {
                     Resident resident = new Resident(null, building);
                     addResident(resident);
-                    //System.out.println("add one resident to building " + buildingName);
                 }
-                while(building.getNumberWorker() < building.getMinWorker()){
+    
+                // Ajouter les travailleurs requis
+                while (building.getNumberWorker() < building.getMinWorker()) {
                     boolean workerAssigned = false;
-                    for(Resident resident : residents){
-                        if(!resident.isWorking()){
+                    for (Resident resident : residents) {
+                        if (!resident.isWorking()) {
                             resident.setWorkAt(building);
                             building.addWorker(1);
-                            System.out.println("add one worker to building " + buildingName);
                             workerAssigned = true;
                             break;
                         }
                     }
-                    if(!workerAssigned){
-                        System.out.println("add one resident that will work here" + buildingName);
+                    if (!workerAssigned) {
                         Resident resident = new Resident(building, building);
                         addResident(resident);
                     }
                 }
-                System.out.println("Building " + buildingName + " at " + x + ", " + y + " with " + building.getNumberResident() + " residents");
+    
+                return building; 
             }
-        }catch(IllegalArgumentException e){
-            throw new IllegalArgumentException(e.getMessage());}
-        
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(e.getMessage());
+        }
+        return null; // Retourne null si la création échoue
     }
+    
 
     public Map getMap(){
         return map;
@@ -113,7 +124,23 @@ public class Model {
         }
         residents.add(resident);        
     }
+    
+    @Override
+    public void attach(Observer observer){
+        observers.add(observer);
+    }
 
+    @Override
+    public void detach(Observer observer){
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObserver(){
+        for(Observer observer : observers){
+            observer.update(this);
+        }
+    }
 
     public void update(){
         for(Building building : buildings){
@@ -125,6 +152,7 @@ public class Model {
                         building.production(ressources);
                     } catch (IllegalArgumentException e){
                         System.out.println(e.getMessage());
+                        System.out.println("erreur ici mon");
                         break;
                     }
                 }
@@ -133,6 +161,28 @@ public class Model {
                 building.reduceTimeToBuild();
             }   
         }
+        notifyObserver();
+    }
+
+    public void startBuildingConstruction(Building building, int x, int y, View view) {
+        Timer timer = new Timer();
+        TimerTask task = new TimerTask() {
+            @Override
+            public void run() {
+                Platform.runLater(() -> {
+                    building.reduceTimeToBuild();
+                    view.updateBuildingTimer(building, x, y, building.getTimeToBuild());
+
+                    if (building.isBuilt()) {
+                        timer.cancel();
+                        view.drawBuilding(x, y, building.getWidth(), building.getHeight(),
+                                "/Sprites/Buildings/" + building.getName() + ".png");
+                        System.out.println(building.getName() + " construit à (" + x + ", " + y + ")");
+                    }
+                });
+            }
+        };
+        timer.scheduleAtFixedRate(task, 0, 1000); // Exécute la tâche toutes les secondes
     }
 
 }

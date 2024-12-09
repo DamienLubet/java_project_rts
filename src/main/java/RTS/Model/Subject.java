@@ -1,4 +1,6 @@
-package RTS.View;
+package RTS.Model;
+
+import RTS.View.Observer;
 
 public interface Subject {
     void attach ( Observer observer );

@@ -116,4 +116,8 @@ public class Building {
     public int getHeight(){
         return height;
     }
+
+    public int getTimeToBuild(){
+        return timeToBuild;
+    }
 }
