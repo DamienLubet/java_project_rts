@@ -2,6 +2,7 @@ package RTS.View;
 
 import java.util.List;
 
+import RTS.Map;
 import RTS.Model.Model;
 import RTS.Resource;
 import RTS.building.Building;
@@ -9,10 +10,12 @@ import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
@@ -22,63 +25,72 @@ public class View implements Observer {
     private final GraphicsContext gc;
     private final HBox resourceDisplay; // Section pour afficher les ressources
     private final HBox buildingDisplay; // Section pour afficher les bâtiments
-    private String selectedBuilding = null;
+    private final VBox buildingInfoDisplay; // Section pour les informations des bâtiments
+    private String selectedBuilding = null; // Bâtiment sélectionné par l'utilisateur
+    private final Image groundTile; // Image de la tuile "ground"
 
-    // Image pour la tuile "ground"
-    private final Image groundTile;
-
+    // Constructeur de la vue principale
     public View(Stage stage) {
-        // Charger l'image "ground"
+        // Chargement de l'image de la tuile "ground"
         groundTile = new Image(getClass().getResource("/Sprites/Ground/grass.png").toExternalForm());
 
         // Initialisation du canvas
-        canvas = new Canvas(600, 600);
+        canvas = new Canvas(800, 800);
         gc = canvas.getGraphicsContext2D();
 
-        // Barre pour les ressources en bas
-        resourceDisplay = new HBox(20);
-        resourceDisplay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.5); -fx-padding: 10px;");
-
-        // Barre pour les bâtiments en haut
-        buildingDisplay = new HBox(20);
-        buildingDisplay.setStyle("-fx-background-color: rgba(50, 50, 50, 0.8); -fx-padding: 10px;");
+        // Initialisation des sections d'affichage
+        resourceDisplay = initHBox("-fx-background-color: rgba(105, 105, 105, 0.7); -fx-padding: 10px;", 20);
+        buildingDisplay = initHBox("-fx-background-color: rgba(105, 105, 105, 0.7); -fx-padding: 10px;", 20);
+        buildingInfoDisplay = initVBox("-fx-background-color: rgba(255, 0, 0, 0.5); -fx-padding: 10px;", 10);
 
         // Mise en page principale
         BorderPane layout = new BorderPane();
         layout.setCenter(canvas);
         layout.setTop(resourceDisplay);
         layout.setBottom(buildingDisplay);
+        layout.setLeft(buildingInfoDisplay);
 
-        // Création de la scène
-        Scene scene = new Scene(layout, 600, 600);
+        // Création de la scène principale
+        Scene scene = new Scene(layout, 1200, 1200);
         stage.setTitle("Real Time Strategy Game");
         stage.setScene(scene);
-        stage.setMinWidth(800);
-        stage.setMinHeight(750);
+        stage.setMinWidth(1000);
+        stage.setMinHeight(1000);
         stage.show();
     }
 
-    public void drawMap(int[][] mapLayout) {
+    // Méthode utilitaire pour initialiser un HBox
+    private HBox initHBox(String style, int spacing) {
+        HBox hbox = new HBox(spacing);
+        hbox.setStyle(style);
+        return hbox;
+    }
+
+    // Méthode utilitaire pour initialiser un VBox
+    private VBox initVBox(String style, int spacing) {
+        VBox vbox = new VBox(spacing);
+        vbox.setStyle(style);
+        return vbox;
+    }
+
+/* *********************************************************************
+                            GESTION DE LA MAP
+       ********************************************************************* */  
+
+    // Dessiner la carte avec les tuiles "ground"
+    public void drawMap(Map map) {
         double tileSize = 40;
 
-        for (int y = 0; y < mapLayout.length; y++) {
-            for (int x = 0; x < mapLayout[y].length; x++) {
+        for (int y = 0; y < map.getHeight(); y++) {
+            for (int x = 0; x < map.getWidth(); x++) {
                 // Dessiner la tuile "ground" pour chaque case
                 gc.drawImage(groundTile, x * tileSize, y * tileSize);
             }
         }
-        drawGrid(mapLayout[0].length, mapLayout.length, tileSize);
+        drawGrid(map.getWidth(), map.getHeight(), tileSize);
     }
 
-    public void drawBuilding(int x, int y, int width, int height, String buildingImagePath) {
-        double tileSize = 40; // Taille d'une tuile
-        String imagePath = getClass().getResource(buildingImagePath).toExternalForm();
-        Image buildingImage = new Image(imagePath);
-    
-        // Dessiner une seule image redimensionnée pour occuper toutes les cases nécessaires
-        gc.drawImage(buildingImage, x * tileSize, y * tileSize, width * tileSize, height * tileSize);
-    }
-
+    // Dessiner la grille de la carte
     private void drawGrid(int width, int height, double tileSize) {
         gc.setStroke(Color.LIGHTGRAY);
         gc.setLineWidth(0.5);
@@ -91,6 +103,96 @@ public class View implements Observer {
         }
     }
 
+/* *********************************************************************
+                            GESTION DES BÂTIMENTS
+       ********************************************************************* */
+
+    // Dessiner un bâtiment sur la carte
+    public void drawBuilding(int x, int y, int width, int height, String buildingImagePath) {
+        double tileSize = 40; // Taille d'une tuile
+        String imagePath = getClass().getResource(buildingImagePath).toExternalForm();
+        Image buildingImage = new Image(imagePath);
+
+        gc.drawImage(buildingImage, x * tileSize, y * tileSize, width * tileSize, height * tileSize);
+    }
+
+    // Dessiner un bâtiment temporaire
+    public void drawTemporaryBuilding(int x, int y, int width, int height) {
+    double tileSize = 40; // Taille d'une tuile
+    Image temporaryImage = new Image(getClass().getResource("/Sprites/Under_Construction.png").toExternalForm());
+
+    // Dessiner une image temporaire redimensionnée
+    gc.drawImage(temporaryImage, x * tileSize, y * tileSize, width * tileSize, height * tileSize);
+    }
+
+    // Effacer le bâtiment temporaire
+    public void clearTemporaryBuilding(int x, int y, int width, int height) {
+        double tileSize = 40; // Taille d'une tuile
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                gc.drawImage(groundTile, (x + i) * tileSize, (y + j) * tileSize);
+            }
+        }
+    }
+    
+
+    // Afficher les bâtiments
+    public void displayBuildings(List<String> buildingPaths) {
+        buildingDisplay.getChildren().clear();
+        for (String path : buildingPaths) {
+            Image buildingImage = new Image(getClass().getResource(path).toExternalForm());
+            javafx.scene.image.ImageView buildingView = new javafx.scene.image.ImageView(buildingImage);
+            buildingView.setFitWidth(40);
+            buildingView.setFitHeight(40);
+
+            buildingView.setOnMouseClicked(event -> enableBuildingSelection(path));
+            buildingDisplay.getChildren().add(buildingView);
+        }
+    }
+
+    // Activer la sélection d'un bâtiment
+    public void enableBuildingSelection(String buildingName) {
+        this.selectedBuilding = buildingName;
+    }
+
+    // Mettre à jour le timer de construction d'un bâtiment
+    public void updateBuildingTimer(Building building, int x, int y, int timeRemaining) {
+        Platform.runLater(() -> {
+            
+            Label timerLabel = new Label(""+timeRemaining);
+            // Positionnement de l'étiquette à la bonne place (par exemple près du bâtiment)
+            resourceDisplay.getChildren().add(timerLabel);
+    
+            if (timeRemaining == 0) {
+                resourceDisplay.getChildren().remove(timerLabel); // Retirer le timer à la fin
+            }
+        });
+    }
+
+    public void addBuildingButton(Building building) {
+    Platform.runLater(() -> {
+        Button button = new Button(building.getName());
+        button.setOnAction(event -> displayBuildingInfo(building));
+        buildingInfoDisplay.getChildren().add(button);
+    });
+    }
+
+    private void displayBuildingInfo(Building building) {
+
+    buildingInfoDisplay.getChildren().clear(); // Nettoyer l'affichage précédent
+
+    Label nameLabel = new Label("Nom : " + building.getName());
+    Label residentsLabel = new Label("Nombre d'habitants : " + building.getNumberResident());
+    Label workersLabel = new Label("Nombre de travailleurs : " + building.getNumberWorker());
+
+    buildingInfoDisplay.getChildren().addAll(nameLabel, residentsLabel, workersLabel);
+    }
+
+/* *********************************************************************
+                            GESTION DES RESSOURCES
+       ********************************************************************* */
+
+    // Afficher les ressources
     public void displayResources(List<Resource> resources) {
         resourceDisplay.getChildren().clear();
         for (Resource resource : resources) {
@@ -108,36 +210,10 @@ public class View implements Observer {
         }
     }
 
-    public void displayBuildings(List<String> buildingPaths) {
-        buildingDisplay.getChildren().clear();
-        for (String path : buildingPaths) {
-            Image buildingImage = new Image(getClass().getResource(path).toExternalForm());
-            javafx.scene.image.ImageView buildingView = new javafx.scene.image.ImageView(buildingImage);
-            buildingView.setFitWidth(40);
-            buildingView.setFitHeight(40);
-
-            buildingView.setOnMouseClicked(event -> enableBuildingSelection(path));
-            buildingDisplay.getChildren().add(buildingView);
-        }
-    }
-
-    public void enableBuildingSelection(String buildingName) {
-        this.selectedBuilding = buildingName;
-    }
-
-    public void updateBuildingTimer(Building building, int x, int y, int timeRemaining) {
-        Platform.runLater(() -> {
-            Label timerLabel = new Label("Construction: " + timeRemaining + "s");
-            timerLabel.setStyle("-fx-text-fill: red; -fx-font-size: 14px;");
-            // Positionnement de l'étiquette à la bonne place (par exemple près du bâtiment)
-            resourceDisplay.getChildren().add(timerLabel);
-    
-            if (timeRemaining == 0) {
-                resourceDisplay.getChildren().remove(timerLabel); // Retirer le timer à la fin
-            }
-        });
-    }
-
+/* *********************************************************************
+                            EVENT_LISTENERS
+       ********************************************************************* */    
+    // Ajouter un écouteur de clic sur le canvas
     public void addCanvasClickListener(Model model) {
         canvas.setOnMouseClicked(event -> {
             if (selectedBuilding != null) {
@@ -164,11 +240,13 @@ public class View implements Observer {
         });        
     }
 
+
+/* *********************************************************************
+                            OBSERVATEUR
+       ********************************************************************* */
     @Override
     public void update(Model model) {
             // Mettre à jour l'affichage
             displayResources(model.getRessources());
-
-
     }
 }

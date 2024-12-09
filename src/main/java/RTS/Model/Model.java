@@ -1,4 +1,5 @@
 package RTS.Model;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
@@ -14,22 +15,24 @@ import RTS.building.BuildingFactory;
 import javafx.application.Platform;
 
 public class Model implements Subject {
+
     private final Map map;
     private static Model instance;
-    private List<Building> buildings;
-    private List<Resident> residents;
-    private List<Resource> ressources;
-    private List<Observer> observers;
+    private final List<Building> buildings;
+    private final List<Resident> residents;
+    private final List<Resource> resources;
+    private final List<Observer> observers;
 
-    private Model(Map map){
+    // Constructeur privé (Singleton)
+    private Model(Map map) {
         this.map = map;
-        buildings = new ArrayList<>();
-        residents = new ArrayList<>();
-        ressources = setupRessource();
-        observers = new ArrayList<>();
-        
+        this.buildings = new ArrayList<>();
+        this.residents = new ArrayList<>();
+        this.resources = initializeResources();
+        this.observers = new ArrayList<>();
     }
 
+    // Implémentation du Singleton
     public static Model getInstance(Map map) {
         if (instance == null) {
             instance = new Model(map);
@@ -37,152 +40,175 @@ public class Model implements Subject {
         return instance;
     }
 
-    public List<Resource> setupRessource(){
-        List<Resource> ressources = new ArrayList<>();
-        String[] ressourceNames = {"Food", "Wood", "Iron", "Stone","Coal", "Steel"};
-        int[] ressourceQuantities = {200, 150, 500, 100, 500, 50};
-        String[] ressourceIcons = {
-            "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png", "/Sprites/stone.png", "/Sprites/coal.png", "/Sprites/steel.png"
+    /* *********************************************************************
+                               INITIALISATION
+       ********************************************************************* */
+
+    // Initialiser les ressources
+    private List<Resource> initializeResources() {
+        List<Resource> resources = new ArrayList<>();
+        String[] names = {"Food", "Wood", "Iron", "Stone", "Coal", "Steel"};
+        int[] quantities = {200, 150, 500, 100, 500, 50};
+        String[] icons = {
+            "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png",
+            "/Sprites/stone.png", "/Sprites/coal.png", "/Sprites/steel.png"
         };
-    
-        // Création des ressources avec les noms, quantités et icônes
-        for (int i = 0; i < ressourceNames.length; i++) {
-            ressources.add(new Resource(
-                ressourceNames[i], 
-                ressourceQuantities[i], 
-                getClass().getResource(ressourceIcons[i]).toExternalForm()
-            ));
+
+        for (int i = 0; i < names.length; i++) {
+            resources.add(new Resource(names[i], quantities[i], getClass().getResource(icons[i]).toExternalForm()));
         }
 
-        return ressources;
+        return resources;
     }
 
-    // build a building at the given coordinates on the map
+    /* *********************************************************************
+                                GESTION DES BÂTIMENTS
+       ********************************************************************* */
+
+    // Construire un bâtiment
     public Building build(String buildingName, int x, int y) {
         try {
-            // Crée un nouveau bâtiment et l'ajoute à la carte si possible
-            Building building = BuildingFactory.build(buildingName, this.ressources, this.map, x, y);
+            Building building = BuildingFactory.build(buildingName, resources, map, x, y);
             if (building != null) {
                 buildings.add(building);
-    
-                // Ajouter les résidents requis
-                while (building.getNumberResident() < building.getMinResident()) {
-                    Resident resident = new Resident(null, building);
-                    addResident(resident);
-                }
-    
-                // Ajouter les travailleurs requis
-                while (building.getNumberWorker() < building.getMinWorker()) {
-                    boolean workerAssigned = false;
-                    for (Resident resident : residents) {
-                        if (!resident.isWorking()) {
-                            resident.setWorkAt(building);
-                            building.addWorker(1);
-                            workerAssigned = true;
-                            break;
-                        }
-                    }
-                    if (!workerAssigned) {
-                        Resident resident = new Resident(building, building);
-                        addResident(resident);
-                    }
-                }
-    
-                return building; 
+                addRequiredResidentsAndWorkers(building);
+                return building;
             }
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(e.getMessage());
         }
-        return null; // Retourne null si la création échoue
-    }
-    
-
-    public Map getMap(){
-        return map;
+        return null;
     }
 
-    public List<Building> getBuildings(){
-        return buildings;
-    }
-
-    public List<Resident> getResidents(){
-        return residents;
-    }
-
-    public List<Resource> getRessources(){
-        return ressources;
-    }
-    public void addBuilding(Building building, int x, int y){
-        map.addBuilding(building, x, y);
-        buildings.add(building);
-    }
-
-    public void addResident(Resident resident){
-        resident.getHome().addResident(resident);
-        if(resident.isWorking()){
-            resident.getHome().addWorker(1);
+    // Ajouter les résidents et travailleurs nécessaires à un bâtiment
+    private void addRequiredResidentsAndWorkers(Building building) {
+        while (building.getNumberResident() < building.getMinResident()) {
+            addResident(new Resident(null, building));
         }
-        residents.add(resident);        
-    }
-    
-    @Override
-    public void attach(Observer observer){
-        observers.add(observer);
-    }
 
-    @Override
-    public void detach(Observer observer){
-        observers.remove(observer);
-    }
-
-    @Override
-    public void notifyObserver(){
-        for(Observer observer : observers){
-            observer.update(this);
-        }
-    }
-
-    public void update(){
-        for(Building building : buildings){
-            if(building.isBuilt()){
-                for(Resident resident : building.getResidents()){
-                    try{
-                        // resident consumes his food and produces resources at the building he works at
-                        resident.FoodConsumption(ressources.get(0));
-                        building.production(ressources);
-                    } catch (IllegalArgumentException e){
-                        System.out.println(e.getMessage());
-                        System.out.println("erreur ici mon");
-                        break;
-                    }
-                }
+        while (building.getNumberWorker() < building.getMinWorker()) {
+            boolean workerAssigned = assignWorkerToBuilding(building);
+            if (!workerAssigned) {
+                addResident(new Resident(building, building));
             }
-            else{
-                building.reduceTimeToBuild();
-            }   
         }
-        notifyObserver();
     }
 
+    // Assigner un résident comme travailleur à un bâtiment
+    private boolean assignWorkerToBuilding(Building building) {
+        for (Resident resident : residents) {
+            if (!resident.isWorking()) {
+                resident.setWorkAt(building);
+                building.addWorker(1);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Démarrer la construction d'un bâtiment
     public void startBuildingConstruction(Building building, int x, int y, View view) {
         Timer timer = new Timer();
         TimerTask task = new TimerTask() {
             @Override
             public void run() {
-                Platform.runLater(() -> {
-                    building.reduceTimeToBuild();
-                    view.updateBuildingTimer(building, x, y, building.getTimeToBuild());
-
-                    if (building.isBuilt()) {
-                        timer.cancel();
-                        view.drawBuilding(x, y, building.getWidth(), building.getHeight(),
-                                "/Sprites/Buildings/" + building.getName() + ".png");
-                        System.out.println(building.getName() + " construit à (" + x + ", " + y + ")");
-                    }
-                });
+                Platform.runLater(() -> handleBuildingConstruction(building, x, y, view, timer));
             }
         };
-        timer.scheduleAtFixedRate(task, 0, 1000); // Exécute la tâche toutes les secondes
+
+        view.drawTemporaryBuilding(x, y, building.getWidth(), building.getHeight());
+        timer.scheduleAtFixedRate(task, 0, 1000);
     }
 
+    // Gestion de la construction d'un bâtiment
+    private void handleBuildingConstruction(Building building, int x, int y, View view, Timer timer) {
+        building.reduceTimeToBuild();
+        view.updateBuildingTimer(building, x, y, building.getTimeToBuild());
+
+        if (building.isBuilt()) {
+            timer.cancel();
+            view.drawBuilding(x, y, building.getWidth(), building.getHeight(),
+                    "/Sprites/Buildings/" + building.getName() + ".png");
+            view.addBuildingButton(building);
+            System.out.println(building.getName() + " construit à (" + x + ", " + y + ")");
+        }
+    }
+
+    /* *********************************************************************
+                                GESTION DES RESSOURCES
+       ********************************************************************* */
+
+    // Mise à jour des ressources et de la production
+    public void update() {
+        for (Building building : buildings) {
+            if (building.isBuilt()) {
+                for (Resident resident : building.getResidents()) {
+                    try {
+                        resident.FoodConsumption(resources.get(0));
+                        building.production(resources);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                        break;
+                    }
+                }
+            } else {
+                building.reduceTimeToBuild();
+            }
+        }
+        notifyObserver();
+    }
+
+    /* *********************************************************************
+                                 OBSERVATEURS
+       ********************************************************************* */
+
+    @Override
+    public void attach(Observer observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void detach(Observer observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObserver() {
+        for (Observer observer : observers) {
+            observer.update(this);
+        }
+    }
+
+    /* *********************************************************************
+                                  ACCESSEURS
+       ********************************************************************* */
+
+    public Map getMap() {
+        return map;
+    }
+
+    public List<Building> getBuildings() {
+        return buildings;
+    }
+
+    public List<Resident> getResidents() {
+        return residents;
+    }
+
+    public List<Resource> getRessources() {
+        return resources;
+    }
+
+    public void addBuilding(Building building, int x, int y) {
+        map.addBuilding(building, x, y);
+        buildings.add(building);
+    }
+
+    public void addResident(Resident resident) {
+        resident.getHome().addResident(resident);
+        if (resident.isWorking()) {
+            resident.getHome().addWorker(1);
+        }
+        residents.add(resident);
+    }
 }

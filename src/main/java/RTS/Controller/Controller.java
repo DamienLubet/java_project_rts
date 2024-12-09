@@ -14,35 +14,65 @@ public class Controller {
     private final View view;
     private final Model model;
 
+    // Constructeur principal
     public Controller(View view, Model model) {
         this.view = view;
         this.model = model;
-        model.attach(view);
+        initializeController();
+    }
+
+    /* *********************************************************************
+                             INITIALISATION
+       ********************************************************************* */
+
+    // Initialise le contrôleur et attache les éléments de la vue
+    private void initializeController() {
+        model.attach(view); // Attache la vue au modèle pour observer les mises à jour
 
         Platform.runLater(() -> {
-            displayMap();
-            displayResources();
-            displayBuildings();
-
-            view.addCanvasClickListener(model);
+            renderInitialView();
+            attachEventListeners();
         });
     }
 
-    private void displayMap() {
-        view.drawMap(model.getMap().getMapLayout());
+    // Rendu initial de la vue (carte, ressources, bâtiments)
+    private void renderInitialView() {
+        displayMap();
+        displayResources();
+        displayBuildings();
     }
 
+    // Ajoute les écouteurs nécessaires pour les interactions utilisateur
+    private void attachEventListeners() {
+        view.addCanvasClickListener(model);
+    }
+
+    /* *********************************************************************
+                              AFFICHAGE
+       ********************************************************************* */
+
+    // Afficher la carte
+    private void displayMap() {
+        view.drawMap(model.getMap());
+    }
+
+    // Afficher les ressources
     private void displayResources() {
         view.displayResources(model.getRessources());
     }
 
+    // Afficher les bâtiments disponibles
     private void displayBuildings() {
-        // Charger dynamiquement toutes les images des bâtiments
-        List<String> buildingImages = getBuildingImagePaths("/Sprites/Buildings");
+        List<String> buildingImages = loadBuildingImages("/Sprites/Buildings");
         view.displayBuildings(buildingImages);
     }
 
-    private List<String> getBuildingImagePaths(String directoryPath) {
+    /* *********************************************************************
+                             UTILITAIRES
+       ********************************************************************* */
+
+    // Charge dynamiquement les chemins des images des bâtiments
+    private List<String> loadBuildingImages(String directoryPath) {
         List<String> imagePaths = new ArrayList<>();
         try {
             URL resource = getClass().getResource(directoryPath);
@@ -58,7 +88,7 @@ public class Controller {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error loading building images: " + e.getMessage());
+            System.err.println("Erreur lors du chargement des images des bâtiments : " + e.getMessage());
         }
         return imagePaths;
     }

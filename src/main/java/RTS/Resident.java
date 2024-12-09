@@ -60,7 +60,6 @@ public class Resident {
             return;
         }
         food.removeAmount(1);
-        
     }
 
     public void setWorkAt(Building work){

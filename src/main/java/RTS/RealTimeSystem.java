@@ -14,7 +14,7 @@ public class RealTimeSystem extends Application {
         System.out.println("Démarrage de l'application...");
         View view = new View(stage);
         stage.setTitle("Real Time Strategy Game");
-        Model gameManager = Model.getInstance(new Map(15, 15));
+        Model gameManager = Model.getInstance(new Map(20, 20));
 
         Thread inputThread = new Thread(() -> {
             System.out.println("Lancement du thread de lecture des commandes...");
@@ -27,7 +27,7 @@ public class RealTimeSystem extends Application {
         Thread autoRunThread = new Thread(() -> {
             while (true) {
                 try {
-                    Thread.sleep(1000); // Attendre 1 seconde
+                    Thread.sleep(4000); // Attendre 4 seconde
                     Platform.runLater(() -> gameManager.update()); // Mise à jour du modèle sur le thread FX
                 } catch (InterruptedException e) {
                     e.printStackTrace();
