@@ -44,7 +44,7 @@ public class View implements Observer {
         // Initialisation des sections d'affichage
         resourceDisplay = initHBox("-fx-background-color: linear-gradient(to bottom, #436043, #000010); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 20);
         buildingDisplay = initHBox("-fx-background-color: linear-gradient(to bottom, #5a9bd4, #3c8dbc); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 20);
-        buildingInfoDisplay = initVBox("-fx-background-color: linear-gradient(to bottom, #d9534f, #c9302c); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 10);
+        buildingInfoDisplay = initVBox("-fx-background-color: linear-gradient(to bottom, #444444, #222222); -fx-padding: 5px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 10);
 
         // Mise en page principale
         BorderPane layout = new BorderPane();
@@ -145,41 +145,55 @@ public class View implements Observer {
 
     // Afficher les bâtiments
     public void displayBuildings(List<String> buildingPaths) {
-        buildingDisplay.getChildren().clear();
-
-        for (String path : buildingPaths) {
-            Image buildingImage = new Image(getClass().getResource(path).toExternalForm());
-            javafx.scene.image.ImageView buildingView = new javafx.scene.image.ImageView(buildingImage);
-            buildingView.setFitWidth(40);
-            buildingView.setFitHeight(40);
-
-            VBox buildingContainer = new VBox();
-            buildingContainer.setSpacing(0);
-            buildingContainer.setAlignment(javafx.geometry.Pos.CENTER);
-
-            String buildingName = path.substring(path.lastIndexOf("/") + 1, path.lastIndexOf("."));
-            Label nameLabel = new Label(buildingName);
-            nameLabel.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7); -fx-text-fill: white; -fx-padding: 2px;");
-            nameLabel.setVisible(false);
-
-            buildingView.setOnMouseEntered(event -> {
-                buildingView.setScaleX(1.2);
-                buildingView.setScaleY(1.2);
-                nameLabel.setVisible(true);
-            });
-
-            buildingView.setOnMouseExited(event -> {
-                buildingView.setScaleX(1.0);
-                buildingView.setScaleY(1.0);
-                nameLabel.setVisible(false);
-            });
-
-            buildingContainer.getChildren().addAll(nameLabel, buildingView);
-            buildingDisplay.getChildren().add(buildingContainer);
-
-            buildingView.setOnMouseClicked(event -> enableBuildingSelection(path));
-        }
+        Platform.runLater(() -> {
+            buildingDisplay.getChildren().clear(); // Nettoyer les anciens éléments
+    
+            // Définir un conteneur avec un espacement uniforme
+            buildingDisplay.setStyle("-fx-spacing: 10; -fx-alignment: center; -fx-padding: 10;"
+                    + "-fx-background-color: linear-gradient(to bottom, #5a9bd4, #3c8dbc);");
+    
+            for (String path : buildingPaths) {
+                // Chargement de l'image du bâtiment
+                Image buildingImage = new Image(getClass().getResource(path).toExternalForm());
+                javafx.scene.image.ImageView buildingView = new javafx.scene.image.ImageView(buildingImage);
+                buildingView.setFitWidth(50); // Taille uniforme
+                buildingView.setFitHeight(50);
+    
+                // Création d'un conteneur vertical pour chaque bâtiment
+                VBox buildingContainer = new VBox(5); // Espacement vertical entre les éléments
+                buildingContainer.setAlignment(javafx.geometry.Pos.CENTER); // Centrage des éléments
+    
+                // Nom du bâtiment
+                String buildingName = path.substring(path.lastIndexOf("/") + 1, path.lastIndexOf("."));
+                Label nameLabel = new Label(buildingName);
+                nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px; -fx-background-color: rgba(0, 0, 0, 0.7);"
+                        + " -fx-padding: 2px; -fx-border-radius: 5px; -fx-background-radius: 5px;");
+                nameLabel.setVisible(false); // Masquer le nom au départ
+    
+                // Gestion du survol pour afficher le nom et agrandir l'image
+                buildingView.setOnMouseEntered(event -> {
+                    buildingView.setScaleX(1.1);
+                    buildingView.setScaleY(1.1);
+                    nameLabel.setVisible(true);
+                });
+                buildingView.setOnMouseExited(event -> {
+                    buildingView.setScaleX(1.0);
+                    buildingView.setScaleY(1.0);
+                    nameLabel.setVisible(false);
+                });
+    
+                // Ajout des éléments au conteneur
+                buildingContainer.getChildren().addAll(buildingView, nameLabel);
+    
+                // Ajouter le conteneur à la HBox principale
+                buildingDisplay.getChildren().add(buildingContainer);
+    
+                // Gestion du clic pour sélectionner un bâtiment
+                buildingView.setOnMouseClicked(event -> enableBuildingSelection(path));
+            }
+        });
     }
+    
 
     // Activer la sélection d'un bâtiment
     public void enableBuildingSelection(String buildingName) {
@@ -246,15 +260,36 @@ public class View implements Observer {
     }
 
     private void displayBuildingInfo(Building building) {
-
-    buildingInfoDisplay.getChildren().clear(); // Nettoyer l'affichage précédent
-
-    Label nameLabel = new Label("Nom : " + building.getName());
-    Label residentsLabel = new Label("Nombre d'habitants : " + building.getNumberResident());
-    Label workersLabel = new Label("Nombre de travailleurs : " + building.getNumberWorker());
-
-    buildingInfoDisplay.getChildren().addAll(nameLabel, residentsLabel, workersLabel);
+        Platform.runLater(() -> {
+            buildingInfoDisplay.getChildren().clear(); // Nettoyer l'affichage précédent
+    
+            // Style pour le conteneur principal
+            buildingInfoDisplay.setStyle("-fx-background-color: linear-gradient(to bottom, #444444, #222222);"
+                    + " -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 2px;"
+                    + " -fx-border-radius: 5px; -fx-background-radius: 5px;");
+    
+            // Nom du bâtiment avec icône
+            Image buildingIcon = new Image(getClass().getResource("/Sprites/Buildings/" + building.getName() + ".png").toExternalForm());
+            javafx.scene.image.ImageView iconView = new javafx.scene.image.ImageView(buildingIcon);
+            iconView.setFitWidth(25);
+            iconView.setFitHeight(25);
+            Label nameLabel = new Label("Nom : " + building.getName(), iconView);
+            nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
+    
+            // Informations sur les habitants et les travailleurs
+            Label residentsLabel = new Label("Habitants : " + building.getNumberResident());
+            residentsLabel.setStyle("-fx-text-fill: lightgray; -fx-font-size: 14px;");
+            Label workersLabel = new Label("Travailleurs : " + building.getNumberWorker());
+            workersLabel.setStyle("-fx-text-fill: lightgray; -fx-font-size: 14px;");
+    
+            // Organisation des éléments dans un VBox
+            VBox infoBox = new VBox(10, nameLabel, residentsLabel, workersLabel);
+            infoBox.setStyle("-fx-alignment: center-left; -fx-padding: 10px;");
+    
+            buildingInfoDisplay.getChildren().add(infoBox);
+        });
     }
+    
 
 /* *********************************************************************
                             GESTION DES RESSOURCES
@@ -270,7 +305,7 @@ public class View implements Observer {
             iconView.setFitHeight(32);
 
             ProgressBar resourceBar = new ProgressBar();
-            resourceBar.setProgress(Math.min(1.0, resource.getQuantity() / 500.0));
+            resourceBar.setProgress(Math.min(1.0, resource.getQuantity() / 1000.0));
             resourceBar.setStyle("-fx-accent: #5cb85c;");
 
             Label label = new Label(resource.getName() + ": " + resource.getQuantity());
@@ -281,6 +316,36 @@ public class View implements Observer {
             resourceDisplay.getChildren().add(resourceBox);
         }
     }
+
+    public void showInsufficientResourcesAlert(String buildingName) {
+        Platform.runLater(() -> {
+            // Créer une nouvelle fenêtre (Stage)
+            Stage alertStage = new Stage();
+            alertStage.setTitle("Ressources insuffisantes");
+    
+            // Message d'alerte
+            Label alertLabel = new Label("Vous n'avez pas assez de ressources pour construire : " + buildingName);
+            alertLabel.setStyle("-fx-text-fill: black; -fx-font-size: 14px; -fx-padding: 10px;");
+    
+            // Bouton "Ok" pour fermer la fenêtre
+            Button okButton = new Button("Ok");
+            okButton.setStyle("-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 14px;");
+            okButton.setOnAction(event -> alertStage.close());
+    
+            // Organisation des éléments dans un VBox
+            VBox alertBox = new VBox(10, alertLabel, okButton);
+            alertBox.setStyle("-fx-padding: 20px; -fx-alignment: center; -fx-border-color: #cccccc; -fx-border-width: 2px;"
+                    + "-fx-background-color: #f9f9f9; -fx-border-radius: 5px; -fx-background-radius: 5px;");
+            
+            // Ajouter le VBox dans une Scene
+            Scene alertScene = new Scene(alertBox, 600, 150);
+            alertStage.setScene(alertScene);
+    
+            // Afficher la fenêtre
+            alertStage.showAndWait();
+        });
+    }
+    
 
 /* *********************************************************************
                             EVENT_LISTENERS
@@ -297,6 +362,10 @@ public class View implements Observer {
 
                 try {
                     Building building = model.build(buildingName, x, y);
+                    if(building == null){
+                        showInsufficientResourcesAlert(buildingName);
+                        return; // Arreter la construction si les ressources sont insuffisantes
+                    }
                     model.startBuildingConstruction(building, x, y, this);
         
                     // Mettre à jour les ressources affichées

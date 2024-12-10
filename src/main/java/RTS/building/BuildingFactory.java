@@ -90,6 +90,7 @@ public class BuildingFactory {
             if ((wood != null && wood.getQuantity() < requiredWood) ||
                 (stone != null && stone.getQuantity() < requiredStone)) {
                 System.out.println("Not enough resources to build " + buildingName);
+                return null;
             }
 
             // Déduire les ressources après validation

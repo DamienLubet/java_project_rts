@@ -47,11 +47,11 @@ public class Model implements Subject {
     // Initialiser les ressources
     private List<Resource> initializeResources() {
         List<Resource> resources = new ArrayList<>();
-        String[] names = {"Food", "Wood", "Iron", "Stone", "Coal", "Steel"};
-        int[] quantities = {200, 150, 500, 100, 500, 50};
+        String[] names = {"Food", "Wood", "Iron", "Stone", "Coal", "Steel", "Cement", "Lumber", "Tools"};
+        int[] quantities = {200, 150, 100, 200, 200, 50, 20, 20, 50};
         String[] icons = {
             "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png",
-            "/Sprites/stone.png", "/Sprites/coal.png", "/Sprites/steel.png"
+            "/Sprites/stone.png", "/Sprites/coal.png", "/Sprites/steel.png", "/Sprites/cement.png", "/Sprites/lumber.png", "/Sprites/tools.png"
         };
 
         for (int i = 0; i < names.length; i++) {
