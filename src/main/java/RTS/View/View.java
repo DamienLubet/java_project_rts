@@ -16,6 +16,7 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -29,6 +30,7 @@ public class View implements Observer {
     private final VBox buildingInfoDisplay; // Section pour les informations des bâtiments
     private String selectedBuilding = null; // Bâtiment sélectionné par l'utilisateur
     private final Image groundTile; // Image de la tuile "ground"
+    private final StackPane rootPane;
 
     // Constructeur de la vue principale
     public View(Stage stage) {
@@ -51,8 +53,11 @@ public class View implements Observer {
         layout.setBottom(buildingDisplay);
         layout.setLeft(buildingInfoDisplay);
 
+        rootPane = new StackPane();
+        rootPane.getChildren().add(layout);
+
         // Création de la scène principale
-        Scene scene = new Scene(layout, 1200, 1200);
+        Scene scene = new Scene(rootPane, 1200, 1200);
         stage.setTitle("Real Time Strategy Game");
         stage.setScene(scene);
         stage.setMinWidth(1000);
@@ -64,6 +69,7 @@ public class View implements Observer {
     private HBox initHBox(String style, int spacing) {
         HBox hbox = new HBox(spacing);
         hbox.setStyle(style);
+        hbox.setAlignment(javafx.geometry.Pos.CENTER); // Centrer le contenu
         return hbox;
     }
 
@@ -182,17 +188,54 @@ public class View implements Observer {
 
     // Mettre à jour le timer de construction d'un bâtiment
     public void updateBuildingTimer(Building building, int x, int y, int timeRemaining) {
-        Platform.runLater(() -> {
-            
-            Label timerLabel = new Label(""+timeRemaining);
-            // Positionnement de l'étiquette à la bonne place (par exemple près du bâtiment)
-            resourceDisplay.getChildren().add(timerLabel);
-    
-            if (timeRemaining == 0) {
-                resourceDisplay.getChildren().remove(timerLabel); // Retirer le timer à la fin
+    Platform.runLater(() -> {
+        double tileSize = 40;
+        StackPane timerPane = new StackPane();
+
+        // Barre de progression pour la construction
+        ProgressBar progressBar = new ProgressBar();
+        progressBar.setStyle("-fx-accent: #5cb85c; -fx-background-color: rgba(255, 255, 255, 0.2);");
+        progressBar.setPrefWidth(tileSize * building.getWidth());
+        progressBar.setProgress(1.0); // Initialisé à 100%
+
+        // Label pour afficher le temps restant
+        Label timerLabel = new Label(timeRemaining + "s");
+        timerLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;");
+
+        // Ajouter les éléments au StackPane
+        timerPane.getChildren().addAll(progressBar, timerLabel);
+        timerPane.setLayoutX(x * tileSize);
+        timerPane.setLayoutY(y * tileSize);
+
+        // Ajouter le timerPane au StackPane principal
+        rootPane.getChildren().add(timerPane);
+
+        // Mettre à jour le timer visuellement chaque seconde
+        new Thread(() -> {
+            while (building.getTimeToBuild() > 0) {
+                try {
+                    Thread.sleep(1000); // Pause de 1 seconde
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+
+                final int updatedTimeRemaining = building.getTimeToBuild();
+                final double progress = (double) updatedTimeRemaining / building.getTimeToBuild();
+
+                Platform.runLater(() -> {
+                    timerLabel.setText(updatedTimeRemaining + "s");
+                    progressBar.setProgress(progress);
+                });
             }
-        });
-    }
+
+            // Supprimer le timer une fois la construction terminée
+            Platform.runLater(() -> {
+                rootPane.getChildren().remove(timerPane);
+            });
+        }).start();
+    });
+}
+
 
     public void addBuildingButton(Building building) {
     Platform.runLater(() -> {
