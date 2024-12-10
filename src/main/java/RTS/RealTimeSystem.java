@@ -27,8 +27,8 @@ public class RealTimeSystem extends Application {
         Thread autoRunThread = new Thread(() -> {
             while (true) {
                 try {
-                    Thread.sleep(4000); // Attendre 4 seconde
-                    Platform.runLater(() -> gameManager.update()); // Mise à jour du modèle sur le thread FX
+                    Thread.sleep(3000); // Attendre 3 secondes avant chaque actualisation
+                    Platform.runLater(() -> gameManager.updateResources()); // Mise à jour du modèle sur le thread FX
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }

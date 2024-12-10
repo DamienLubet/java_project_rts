@@ -42,7 +42,15 @@ public class View implements Observer {
         gc = canvas.getGraphicsContext2D();
 
         // Initialisation des sections d'affichage
-        resourceDisplay = initHBox("-fx-background-color: linear-gradient(to bottom, #436043, #000010); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 20);
+        resourceDisplay = initHBox(
+            "-fx-background-color: linear-gradient(to top, #1e3c72, #2a5298);" + // Dégradé bleu moderne
+            " -fx-padding: 10px;" + 
+            " -fx-border-color: #ffffff;" + // Bordure
+            " -fx-border-width: 1px;" + 
+            " -fx-border-radius: 20px;" + // Coins arrondis
+            " -fx-background-radius: 20px;", 
+            20
+        );
         buildingDisplay = initHBox("-fx-background-color: linear-gradient(to bottom, #5a9bd4, #3c8dbc); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 20);
         buildingInfoDisplay = initVBox("-fx-background-color: linear-gradient(to bottom, #444444, #222222); -fx-padding: 5px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 10);
 
@@ -387,7 +395,7 @@ public class View implements Observer {
        ********************************************************************* */
     @Override
     public void update(Model model) {
-            // Mettre à jour l'affichage
+            // Mettre à jour l'affichage des ressources
             displayResources(model.getRessources());
     }
 }

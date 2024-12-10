@@ -139,7 +139,7 @@ public class Model implements Subject {
        ********************************************************************* */
 
     // Mise à jour des ressources et de la production
-    public void update() {
+    public void updateResources() {
         for (Building building : buildings) {
             if (building.isBuilt()) {
                 for (Resident resident : building.getResidents()) {
