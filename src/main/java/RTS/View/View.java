@@ -12,6 +12,7 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -39,9 +40,9 @@ public class View implements Observer {
         gc = canvas.getGraphicsContext2D();
 
         // Initialisation des sections d'affichage
-        resourceDisplay = initHBox("-fx-background-color: rgba(105, 105, 105, 0.7); -fx-padding: 10px;", 20);
-        buildingDisplay = initHBox("-fx-background-color: rgba(105, 105, 105, 0.7); -fx-padding: 10px;", 20);
-        buildingInfoDisplay = initVBox("-fx-background-color: rgba(255, 0, 0, 0.5); -fx-padding: 10px;", 10);
+        resourceDisplay = initHBox("-fx-background-color: linear-gradient(to bottom, #436043, #000010); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 20);
+        buildingDisplay = initHBox("-fx-background-color: linear-gradient(to bottom, #5a9bd4, #3c8dbc); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 20);
+        buildingInfoDisplay = initVBox("-fx-background-color: linear-gradient(to bottom, #d9534f, #c9302c); -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 0px;", 10);
 
         // Mise en page principale
         BorderPane layout = new BorderPane();
@@ -139,14 +140,38 @@ public class View implements Observer {
     // Afficher les bâtiments
     public void displayBuildings(List<String> buildingPaths) {
         buildingDisplay.getChildren().clear();
+
         for (String path : buildingPaths) {
             Image buildingImage = new Image(getClass().getResource(path).toExternalForm());
             javafx.scene.image.ImageView buildingView = new javafx.scene.image.ImageView(buildingImage);
             buildingView.setFitWidth(40);
             buildingView.setFitHeight(40);
 
+            VBox buildingContainer = new VBox();
+            buildingContainer.setSpacing(0);
+            buildingContainer.setAlignment(javafx.geometry.Pos.CENTER);
+
+            String buildingName = path.substring(path.lastIndexOf("/") + 1, path.lastIndexOf("."));
+            Label nameLabel = new Label(buildingName);
+            nameLabel.setStyle("-fx-background-color: rgba(0, 0, 0, 0.7); -fx-text-fill: white; -fx-padding: 2px;");
+            nameLabel.setVisible(false);
+
+            buildingView.setOnMouseEntered(event -> {
+                buildingView.setScaleX(1.2);
+                buildingView.setScaleY(1.2);
+                nameLabel.setVisible(true);
+            });
+
+            buildingView.setOnMouseExited(event -> {
+                buildingView.setScaleX(1.0);
+                buildingView.setScaleY(1.0);
+                nameLabel.setVisible(false);
+            });
+
+            buildingContainer.getChildren().addAll(nameLabel, buildingView);
+            buildingDisplay.getChildren().add(buildingContainer);
+
             buildingView.setOnMouseClicked(event -> enableBuildingSelection(path));
-            buildingDisplay.getChildren().add(buildingView);
         }
     }
 
@@ -201,10 +226,14 @@ public class View implements Observer {
             iconView.setFitWidth(32);
             iconView.setFitHeight(32);
 
+            ProgressBar resourceBar = new ProgressBar();
+            resourceBar.setProgress(Math.min(1.0, resource.getQuantity() / 500.0));
+            resourceBar.setStyle("-fx-accent: #5cb85c;");
+
             Label label = new Label(resource.getName() + ": " + resource.getQuantity());
             label.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;");
 
-            HBox resourceBox = new HBox(10, iconView, label);
+            VBox resourceBox = new VBox(5, iconView, resourceBar, label);
             resourceBox.setStyle("-fx-alignment: center;");
             resourceDisplay.getChildren().add(resourceBox);
         }
