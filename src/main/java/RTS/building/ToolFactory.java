@@ -11,7 +11,7 @@ public class ToolFactory extends Building {
     
     @Override
     public boolean consumption(List<Resource> ressources) {
-        //System.out.println("Tool Factory consumes 4 steal, 4 coal");
+        //System.out.println("Tool Factory consumes 4 steel, 4 coal");
         Resource steal = null;
         Resource coal = null;
         for(Resource ressource : ressources){

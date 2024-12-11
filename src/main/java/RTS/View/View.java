@@ -262,39 +262,41 @@ public class View implements Observer {
     public void addBuildingButton(Building building) {
     Platform.runLater(() -> {
         Button button = new Button(building.getName());
-        button.setOnAction(event -> displayBuildingInfo(building));
+        button.setOnAction(event -> showBuildingInfo(building));
         buildingInfoDisplay.getChildren().add(button);
     });
     }
 
-    private void displayBuildingInfo(Building building) {
+    public void showBuildingInfo(Building building) {
         Platform.runLater(() -> {
-            buildingInfoDisplay.getChildren().clear(); // Nettoyer l'affichage précédent
+            // Créer une nouvelle fenêtre (Stage)
+            Stage infoStage = new Stage();
+            infoStage.setTitle("Building Information");
     
-            // Style pour le conteneur principal
-            buildingInfoDisplay.setStyle("-fx-background-color: linear-gradient(to bottom, #444444, #222222);"
-                    + " -fx-padding: 10px; -fx-border-color: #ffffff; -fx-border-width: 2px;"
-                    + " -fx-border-radius: 5px; -fx-background-radius: 5px;");
+            // Contenu des informations
+            Label nameLabel = new Label(building.getName());
+            nameLabel.setStyle("-fx-text-fill: black; -fx-font-size: 16px; -fx-font-weight: bold;");
+            Label residentsLabel = new Label("Residents : " + building.getNumberResident());
+            residentsLabel.setStyle("-fx-text-fill: gray; -fx-font-size: 14px;");
+            Label workersLabel = new Label("Workers : " + building.getNumberWorker());
+            workersLabel.setStyle("-fx-text-fill: gray; -fx-font-size: 14px;");
     
-            // Nom du bâtiment avec icône
-            Image buildingIcon = new Image(getClass().getResource("/Sprites/Buildings/" + building.getName() + ".png").toExternalForm());
-            javafx.scene.image.ImageView iconView = new javafx.scene.image.ImageView(buildingIcon);
-            iconView.setFitWidth(25);
-            iconView.setFitHeight(25);
-            Label nameLabel = new Label("Nom : " + building.getName(), iconView);
-            nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
-    
-            // Informations sur les habitants et les travailleurs
-            Label residentsLabel = new Label("Habitants : " + building.getNumberResident());
-            residentsLabel.setStyle("-fx-text-fill: lightgray; -fx-font-size: 14px;");
-            Label workersLabel = new Label("Travailleurs : " + building.getNumberWorker());
-            workersLabel.setStyle("-fx-text-fill: lightgray; -fx-font-size: 14px;");
+            // Bouton pour fermer la fenêtre
+            Button closeButton = new Button("Close");
+            closeButton.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white;");
+            closeButton.setOnAction(event -> infoStage.close());
     
             // Organisation des éléments dans un VBox
-            VBox infoBox = new VBox(10, nameLabel, residentsLabel, workersLabel);
-            infoBox.setStyle("-fx-alignment: center-left; -fx-padding: 10px;");
+            VBox infoBox = new VBox(10, nameLabel, residentsLabel, workersLabel, closeButton);
+            infoBox.setStyle("-fx-padding: 20px; -fx-alignment: center; -fx-border-color: #cccccc; -fx-border-width: 2px;"
+                    + "-fx-background-color: #f9f9f9; -fx-border-radius: 5px; -fx-background-radius: 5px;");
     
-            buildingInfoDisplay.getChildren().add(infoBox);
+            // Ajouter le VBox à une scène
+            Scene infoScene = new Scene(infoBox, 300, 200);
+            infoStage.setScene(infoScene);
+    
+            // Afficher la fenêtre
+            infoStage.showAndWait();
         });
     }
     
@@ -332,16 +334,16 @@ public class View implements Observer {
             alertStage.setTitle("Ressources insuffisantes");
     
             // Message d'alerte
-            Label alertLabel = new Label("Vous n'avez pas assez de ressources pour construire : " + buildingName);
+            Label alertLabel = new Label("You don't have enough resources to build : " + buildingName);
             alertLabel.setStyle("-fx-text-fill: black; -fx-font-size: 14px; -fx-padding: 10px;");
     
-            // Bouton "Ok" pour fermer la fenêtre
-            Button okButton = new Button("Ok");
-            okButton.setStyle("-fx-background-color: #5cb85c; -fx-text-fill: white; -fx-font-size: 14px;");
-            okButton.setOnAction(event -> alertStage.close());
+            // Bouton "Close" pour fermer la fenêtre
+            Button closeButton = new Button("Close");
+            closeButton.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white;");
+            closeButton.setOnAction(event -> alertStage.close());
     
             // Organisation des éléments dans un VBox
-            VBox alertBox = new VBox(10, alertLabel, okButton);
+            VBox alertBox = new VBox(10, alertLabel, closeButton);
             alertBox.setStyle("-fx-padding: 20px; -fx-alignment: center; -fx-border-color: #cccccc; -fx-border-width: 2px;"
                     + "-fx-background-color: #f9f9f9; -fx-border-radius: 5px; -fx-background-radius: 5px;");
             
