@@ -1,4 +1,4 @@
-package RTS.building;
+package RTS.Game.building;
 
 public class House extends Building {
     

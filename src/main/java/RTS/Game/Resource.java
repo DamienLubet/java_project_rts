@@ -1,4 +1,4 @@
-package RTS;
+package RTS.Game;
 
 public class Resource{
     private final String name;

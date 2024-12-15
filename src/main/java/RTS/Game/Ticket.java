@@ -1,9 +1,6 @@
 package RTS.Game;
 
-import RTS.Resident;
-import RTS.building.Building;
-import RTS.building.BuildingFactory;
-import RTS.Game.Event;
+import RTS.Game.building.Building;
 
 public class Ticket {
     private Event event;

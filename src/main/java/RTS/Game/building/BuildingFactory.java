@@ -1,9 +1,8 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.List;
 
-import RTS.Map;
-import RTS.Resource;
+import RTS.Game.Resource;
 
 public class BuildingFactory {
     // build a building at the given coordinates on the map
@@ -39,7 +38,6 @@ public class BuildingFactory {
             return new LumberMill(x, y);
 
         default:
-            System.out.println("Building not found.");
             return null;
         }
     }
@@ -106,17 +104,15 @@ public class BuildingFactory {
                     break;
 
                 default:
-                    System.out.println("Building not found.");
                     return false;
             }
 
-            // Vérifier les ressources disponibles
+            
             if ((wood != null && wood.getQuantity() < requiredWood) ||
                 (stone != null && stone.getQuantity() < requiredStone)) {
                 throw new IllegalArgumentException("Ressources insuffisantes pour construire le bâtiment.");
             }
 
-            // Déduire les ressources après validation
             if (requiredWood > 0) {
                 wood.removeAmount(requiredWood);
             }

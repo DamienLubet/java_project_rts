@@ -1,6 +1,6 @@
-package RTS;
+package RTS.Game;
 
-import RTS.building.Building;
+import RTS.Game.building.Building;
 
 public class Map {
 
@@ -92,8 +92,8 @@ public class Map {
     public void removeBuilding(Building building) {
         int x = building.getX();
         int y = building.getY();
-        for (int i = x; i < building.getWidth(); i++) {
-            for (int j = y; j < building.getHeight(); j++) {
+        for (int i = x; i < x + building.getWidth(); i++) {
+            for (int j = y; j < y + building.getHeight(); j++) {
                 if (map[i][j] == building) {
                     map[i][j] = null;
                 }

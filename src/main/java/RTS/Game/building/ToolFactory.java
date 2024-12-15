@@ -1,8 +1,8 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.List;
 
-import RTS.Resource;
+import RTS.Game.Resource;
 
 public class ToolFactory extends Building {
     public ToolFactory(int x, int y) {
@@ -11,7 +11,6 @@ public class ToolFactory extends Building {
     
     @Override
     public boolean consumption(List<Resource> ressources) {
-        //System.out.println("Tool Factory consumes 4 steel, 4 coal");
         Resource steal = null;
         Resource coal = null;
         for(Resource ressource : ressources){
@@ -40,7 +39,6 @@ public class ToolFactory extends Building {
         if(!consumption(ressources)){
             return;
         }
-        //System.out.println("Tool Factoru produces 10 tools");
         for (Resource ressource : ressources) {
             if (ressource.getName().equals("Tools")) {
                 ressource.addAmount(10);

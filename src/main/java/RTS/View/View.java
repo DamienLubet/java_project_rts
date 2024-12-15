@@ -3,23 +3,14 @@ package RTS.View;
 import java.util.List;
 import java.util.Queue;
 
-import javax.management.modelmbean.ModelMBean;
-
-import RTS.Map;
-import RTS.Resident;
-import RTS.Resource;
 import RTS.Game.GameManager;
+import RTS.Game.Map;
+import RTS.Game.Resource;
 import RTS.Game.Ticket;
-import RTS.building.Building;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import RTS.Game.building.Building;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.event.Event;
 import javafx.event.EventHandler;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -32,9 +23,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 public class View implements Observer {
 
@@ -47,21 +36,7 @@ public class View implements Observer {
     private final Image groundTile; // Image de la tuile "ground"
     private final StackPane rootPane;
 
-    // Scènes pour les informations des bâtiments
-    private Stage infoStage;
-    private VBox root;
-    private Scene scene;
-    private Label nameLabel;
-    private Label residentsLabel;
-    private Label workersLabel;
-    private Button incrementResidentsButton;
-    private Button decrementResidentsButton;
-    private Button incrementWorkersButton;
-    private Button decrementWorkersButton;
-    private Button deleteButton;
-    private Button closeButton;
-    private HBox residentsControls;
-    private HBox workersControls;
+    private ViewBuildingInfo info;
 
 
     // Variables pour le dessin des bâtiments temporaires
@@ -117,13 +92,6 @@ public class View implements Observer {
         return hbox;
     }
 
-    // Méthode utilitaire pour initialiser un VBox
-    private VBox initVBox(String style, int spacing) {
-        VBox vbox = new VBox(spacing);
-        vbox.setStyle(style);
-        return vbox;
-    }
-
 /* *********************************************************************
                             GESTION DE LA MAP
        ********************************************************************* */  
@@ -156,6 +124,7 @@ public class View implements Observer {
         
     }
 
+    // Dessiner un bâtiment temporaire (en cours de construction) sur la carte
     public void drawTemporaryBuilding(int x, int y, int width, int height) {
         Image temporaryImage = new Image(getClass().getResource("/Sprites/Under_Construction.png").toExternalForm());
         // Dessiner une image temporaire redimensionnée
@@ -166,6 +135,7 @@ public class View implements Observer {
         previousHeight = -1;
     }
 
+    // Dessiner un bâtiment transparent pour la prévisualisation
     public void drawTransparentBuilding(int x, int y, int width, int height, String buildingImagePath) {
         Platform.runLater(() -> {
             // Effacer la position précédente si elle existe
@@ -193,6 +163,7 @@ public class View implements Observer {
         });
     }
 
+    // Effacer le bâtiment transparent
     public void clearTransparentBuilding() {
         Platform.runLater(() -> {
             if (previousX != -1 && previousY != -1) {
@@ -211,6 +182,7 @@ public class View implements Observer {
         });
     }
 
+    // Effacer un bâtiment de la carte
     public void deleteBuildingImage(int x, int y, int width, int height) {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
@@ -222,6 +194,7 @@ public class View implements Observer {
         }
     }
 
+    // Afficher les bâtiments disponibles pour la construction
     public void displayBuildings(List<String> buildingPaths) {
         Platform.runLater(() -> {
             buildingDisplay.getChildren().clear(); // Nettoyer les anciens éléments
@@ -272,6 +245,24 @@ public class View implements Observer {
         });
     }
     
+    /*  Fonctions pour afficher information d'un bâtiment    */
+    public void initializeBuildingInfo(String buildingName, int numberResident, int numberWorker) {
+        info = new ViewBuildingInfo(buildingName, numberResident, numberWorker);
+        info.show();    
+    }
+
+    
+    public void updateBuildingInfo(int numberResident, int numberWorker) {
+        info.update(numberResident, numberWorker);
+    }    
+
+    public void closeBuildingInfo() {
+        info.close();
+    }
+
+
+
+    // Accesseurs pour le bâtiment sélectionné
     public void enableBuildingSelection(String buildingName) {
         System.out.println("Building selected: " + buildingName);
         this.selectedBuilding = buildingName;
@@ -280,91 +271,15 @@ public class View implements Observer {
         }
     }
 
-    // Initialiser les informations sur le bâtiment
-    public void initializeBuildingInfo(String buildingName, int numberResident, int numberWorker) {
-        infoStage = new Stage();
-        root = new VBox(10); // Conteneur racine
-        root.setStyle("-fx-padding: 20px; -fx-alignment: center; -fx-border-color: #cccccc; -fx-border-width: 2px;"
-                + "-fx-background-color: #f9f9f9; -fx-border-radius: 5px; -fx-background-radius: 5px;");
-        scene = new Scene(root, 300, 300);
-        infoStage.setScene(scene);
-        infoStage.setTitle("Information sur le bâtiment");
-        
-        root.getChildren().clear();
-
-        
-        // Contenu des informations
-        nameLabel = new Label(buildingName);
-        nameLabel.setStyle("-fx-text-fill: black; -fx-font-size: 16px; -fx-font-weight: bold;");
-
-        // Résidents
-        residentsLabel = new Label("Residents : " + numberResident);
-        residentsLabel.setStyle("-fx-text-fill: gray; -fx-font-size: 14px;");
-        incrementResidentsButton = new Button("+");
-        decrementResidentsButton = new Button("-");
-
-        residentsControls = new HBox(10, decrementResidentsButton, residentsLabel, incrementResidentsButton);
-        residentsControls.setAlignment(Pos.CENTER);
-
-        // Travailleurs
-        workersLabel = new Label("Workers : " + numberWorker);
-        workersLabel.setStyle("-fx-text-fill: gray; -fx-font-size: 14px;");
-        incrementWorkersButton = new Button("+");
-        decrementWorkersButton = new Button("-");
-
-        workersControls = new HBox(10, decrementWorkersButton, workersLabel, incrementWorkersButton);
-        workersControls.setAlignment(Pos.CENTER);
-
-        // Bouton pour supprimer le bâtiment
-        deleteButton = new Button("Delete Building");
-        deleteButton.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: white;");
-
-        // Bouton pour fermer la fenêtre
-        closeButton = new Button("Close");
-        closeButton.setStyle("-fx-background-color: #d9534f; -fx-text-fill: white;");
-        closeButton.setOnAction(event -> infoStage.close());
-
-        // Ajouter les éléments au conteneur
-        root.getChildren().addAll(nameLabel, residentsControls, workersControls, deleteButton, closeButton);
+    public void setSelectedBuildingToNull(){
+        selectedBuilding = null;
     }
-
-    public void showBuildingInformation(){
-        infoStage.show();
-    }
-
-    public void resetBuildingInformation(){
-        root.getChildren().clear();
-    }
-
-    public void closeBuildingInformation(){
-        infoStage.close();
-    }
-
 
     public String getSelectedBuilding() {
         return selectedBuilding;
     }   
 
-    public void setSelectedBuildingToNull(){
-        selectedBuilding = null;
-    }
-
-    /* *********************************************************************
-                            GESTION DES HABITANTS
-       ********************************************************************* */
-
-    public void displayNumberResident(){
-        Stage infoStage = new Stage();
-        VBox root = new VBox(10); // Conteneur racine
-        root.setStyle("-fx-padding: 20px; -fx-alignment: center; -fx-border-color: #cccccc; -fx-border-width: 2px;"
-                + "-fx-background-color: #f9f9f9; -fx-border-radius: 5px; -fx-background-radius: 5px;");
-        
-        Scene scene = new Scene(root, 300, 300);
-        infoStage.setScene(scene);
-        infoStage.setTitle("Information sur le bâtiment");
-
-    }
-
+    
 /* *********************************************************************
                             GESTION DES RESSOURCES
        ********************************************************************* */
@@ -404,23 +319,23 @@ public class View implements Observer {
     }
 
     public void incrementResidents(EventHandler<ActionEvent> handler) {
-        incrementResidentsButton.setOnAction(handler);
+        info.incrementResidents(handler);
     }
 
     public void decrementResidents(EventHandler<ActionEvent> handler) {
-        decrementResidentsButton.setOnAction(handler);
+        info.decrementResidents(handler);
     }
 
     public void incrementWorkers(EventHandler<ActionEvent> handler) {
-        incrementWorkersButton.setOnAction(handler);
+        info.incrementWorkers(handler);
     }
 
     public void decrementWorkers(EventHandler<ActionEvent> handler) {
-        decrementWorkersButton.setOnAction(handler);
+       info.decrementWorkers(handler);
     }
 
     public void deleteBuilding(EventHandler<ActionEvent> handler) {
-        deleteButton.setOnAction(handler);
+        info.deleteButtonAction(handler);
     }
 
 
@@ -430,7 +345,6 @@ public class View implements Observer {
        ********************************************************************* */
 
     public void messageAlert(String alert, String message) {
-
         Platform.runLater(() -> {
             Stage alertStage = new Stage();
             alertStage.setTitle("Alert");
@@ -459,9 +373,7 @@ public class View implements Observer {
         while(!tickets.isEmpty()){
             Ticket ticket = tickets.poll();
             if(!ticket.validTicket()){
-                
-                
-                System.out.println("Ticket invalid");
+                System.out.println("Ticket invalid"); // Normallement on n'a pas de ticket invalid
                 continue;
             }
             System.out.println("Event: " + ticket.getEvent());
@@ -471,29 +383,19 @@ public class View implements Observer {
                     drawTemporaryBuilding(building.getX(), building.getY(), building.getWidth(), building.getHeight());
                     break;
                 case DETRUIRE_BATIMENT:
-
                     deleteBuildingImage(building.getX(), building.getY(), building.getWidth(), building.getHeight());
                     break;
                 case AJOUTER_RESIDENT:
-                System.out.println("Adding residentto building");
-                    closeBuildingInformation();
-                    initializeBuildingInfo(building.getName(), building.getNumberResident(), building.getNumberWorker());
-                    showBuildingInformation();
+                    updateBuildingInfo(building.getNumberResident(), building.getNumberWorker());
                     break;
                 case ENLEVER_RESIDENTS:
-                    closeBuildingInformation();
-                    initializeBuildingInfo(building.getName(), building.getNumberResident(), building.getNumberWorker());
-                    showBuildingInformation();
+                    updateBuildingInfo(building.getNumberResident(), building.getNumberWorker());
                     break;
                 case ASSIGNER_TRAVAILLEUR_A_BATIMENT:
-                    closeBuildingInformation();
-                    initializeBuildingInfo(building.getName(), building.getNumberResident(), building.getNumberWorker());
-                    showBuildingInformation();
+                    updateBuildingInfo(building.getNumberResident(), building.getNumberWorker());
                     break;
                 case ENLEVER_TRAVAILLEUR:
-                    closeBuildingInformation();
-                    initializeBuildingInfo(building.getName(), building.getNumberResident(), building.getNumberWorker());
-                    showBuildingInformation();
+                    updateBuildingInfo(building.getNumberResident(), building.getNumberWorker());
                     break;
                 case MISE_A_JOUR:
                     displayResources(model.getRessources());
@@ -503,6 +405,7 @@ public class View implements Observer {
                     drawBuilding(building.getX(), building.getY(), building.getWidth(), building.getHeight(), "/Sprites/Buildings/" + building.getName() + ".png");
                     break;
                 default:
+                    // On ne devrait pas arriver ici
                     System.out.println("Event not found");
                     System.out.println("Event: " + ticket.getEvent());
                     break;

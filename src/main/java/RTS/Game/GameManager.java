@@ -4,19 +4,10 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
-import java.util.Timer;
-import java.util.TimerTask;
 
-import RTS.Map;
-import RTS.Resident;
-import RTS.Resource;
-import RTS.Game.Event;
-import RTS.Game.Ticket;
+import RTS.Game.building.Building;
+import RTS.Game.building.BuildingFactory;
 import RTS.View.Observer;
-import RTS.View.View;
-import RTS.building.Building;
-import RTS.building.BuildingFactory;
-import javafx.application.Platform;
 
 public class GameManager implements Subject {
 
@@ -55,7 +46,7 @@ public class GameManager implements Subject {
     private List<Resource> initializeResources() {
         List<Resource> resources = new ArrayList<>();
         String[] names = {"Food", "Wood", "Iron", "Stone", "Coal", "Steel", "Cement", "Lumber", "Tools"};
-        int[] quantities = {200, 150, 100, 200, 200, 50, 20, 20, 50};
+        int[] quantities = {20, 20, 0, 10, 0, 0, 0, 0, 0};
         String[] icons = {
             "/Sprites/food.png", "/Sprites/wood.png", "/Sprites/iron.png",
             "/Sprites/stone.png", "/Sprites/coal.png", "/Sprites/steel.png", "/Sprites/cement.png", "/Sprites/lumber.png", "/Sprites/tools.png"
@@ -117,7 +108,7 @@ public class GameManager implements Subject {
         }
     }
 
-    // Assigner un résident comme travailleur à un bâtiment
+    // Assigner un résident comme travailleur à un bâtiment (si possible)
     private boolean assignWorkerToBuilding(Building building) {
         int count = 0;
         for (Resident resident : residents) {
@@ -129,11 +120,16 @@ public class GameManager implements Subject {
             return false;
         }
 
+        count = 0;
         for (Resident resident : residents) {
+            if( count >= building.getMinWorker()){
+                break;
+            }
             if (!resident.isWorking()) {
                 resident.setWorkAt(building);
                 building.addWorker(resident);
                 numberWorkers++;
+                count++;
             }
         }
         return true;
@@ -174,6 +170,7 @@ public class GameManager implements Subject {
         }
         Resident resident = new Resident(null, building);
         building.addResident(resident);
+
         residents.add(resident);
         numberResidents++;
 
@@ -189,10 +186,12 @@ public class GameManager implements Subject {
         }
         Resident resident = building.getResidents().get(0);
         building.removeResident(resident);
-        numberResidents--;
+        
         if(resident.isWorking()) {
             resident.getWork().removeWorker(resident);
         }
+        residents.remove(resident);
+        numberResidents--;
         // NOTIFICATION
         Ticket ticket = new Ticket(Event.ENLEVER_RESIDENTS, building);
         tickets.add(ticket);
@@ -200,21 +199,12 @@ public class GameManager implements Subject {
     }
 
     public void addWorker(Building work){
-        System.out.println("residents.size() : " + residents.size());
-        System.out.println("numberWorkers : " + numberWorkers);
-        if(numberWorkers >= residents.size()){
-            System.out.println("Tous les résidents travaillent déjà");
-            throw new IllegalArgumentException("Tous les résidents travaillent déjà");
-        }
         if(work.getNumberWorker() >= work.getMaxWorker()){
             throw new IllegalArgumentException("Le bâtiment ne peut pas accueillir plus de " + work.getMaxWorker() + " travailleurs");
         }
         for(Resident resident : residents){
-            
             if(!resident.isWorking()){
                 work.addWorker(resident);
-                numberWorkers++;
-
                 // NOTIFICATION
                 Ticket ticket = new Ticket(Event.ASSIGNER_TRAVAILLEUR_A_BATIMENT, work);
                 tickets.add(ticket);
@@ -223,20 +213,17 @@ public class GameManager implements Subject {
             }
         }
     }
-
+    
     public void removeWorker(Building work){
         if(work.getNumberWorker() <= work.getMinWorker()){
             throw new IllegalArgumentException("Le bâtiment doit avoir au moins " + work.getMinWorker() + " travailleurs");
         }
-        Resident worker = work.getWorkers().get(0);
+        Resident worker = work.getWorkers().get(0); // Assumes first worker is the one to remove
         work.removeWorker(worker);
-        System.out.println("Worker removed removed to " + work.getName());
-        numberWorkers--;
         // NOTIFICATION
         Ticket ticket = new Ticket(Event.ENLEVER_TRAVAILLEUR, work);
         tickets.add(ticket);
         notifyObserver();
-        return;
     }
     
     
@@ -255,7 +242,6 @@ public class GameManager implements Subject {
         for(Building building : buildings){
             if(!building.isBuilt()){
                 building.reduceTimeToBuild();
-                System.out.println(building.getName() + " : " + building.getTimeToBuild());
                 if(building.isBuilt()){
                     addRequiredResidentsAndWorkers(building);
                     // NOTIFICATION

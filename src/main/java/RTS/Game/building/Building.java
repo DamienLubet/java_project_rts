@@ -1,10 +1,10 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import RTS.Resident;
-import RTS.Resource;
+import RTS.Game.Resident;
+import RTS.Game.Resource;
 
 public class Building {
     private final String name;
@@ -33,6 +33,9 @@ public class Building {
         this.initialTimeToBuild = timeToBuild;
         this.timeToBuild = timeToBuild;
         this.minWorker = Worker / 2;
+        if(name.equals("Quarry")){
+            this.minWorker = 6;
+        }
         this.minResident = Resident / 2;
         this.maxWorker = Worker;
         this.maxResident = Resident;
@@ -63,14 +66,15 @@ public class Building {
             worker.setWorkAt(this);
         }
     }
-
+    
     public void removeWorker(Resident worker){
         if(this.numberWorkers > this.minWorker){
             this.numberWorkers -= 1;
             workers.remove(worker);
-            worker.setWorkAt(null);
+            worker.setStopWorking();
         }
     }
+    
 
     public void addResident(Resident resident){
         if(this.numberResident < this.maxResident){

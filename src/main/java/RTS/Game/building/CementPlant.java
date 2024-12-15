@@ -1,8 +1,8 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.List;
 
-import RTS.Resource;
+import RTS.Game.Resource;
 
 public class CementPlant extends Building {
     public CementPlant(int x, int y) {
@@ -11,7 +11,6 @@ public class CementPlant extends Building {
 
     @Override
     public boolean consumption(List<Resource> ressources) {
-        //System.out.println("Cement Plant consumes 4 stones, 4 coal");
         Resource stone = null;
         Resource coal = null;
 
@@ -45,7 +44,6 @@ public class CementPlant extends Building {
         if(!consumption(ressources)){
             return;
         }
-        //System.out.println("Cement Plant produces 4 cement");
         for (Resource ressource : ressources) {
             if (ressource.getName().equals("Cement")) {
                 ressource.addAmount(4);

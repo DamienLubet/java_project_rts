@@ -1,8 +1,8 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.List;
 
-import RTS.Resource;
+import RTS.Game.Resource;
 
 public class LumberMill extends Building {
     public LumberMill(int x, int y) {
@@ -11,7 +11,6 @@ public class LumberMill extends Building {
 
     @Override
     public boolean consumption(List<Resource> ressources) {
-        //System.out.println("Lumber Mill consumes 4 wood");
         Resource wood = null;
 
         for (Resource ressource : ressources) {
@@ -39,7 +38,6 @@ public class LumberMill extends Building {
         if(!consumption(ressources)){
             return;
         }
-        //System.out.println("Lumber Mill produces 4 lumber");
         for (Resource ressource : ressources) {
             if (ressource.getName().equals("Lumber")) {
                 ressource.addAmount(4);

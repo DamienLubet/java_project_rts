@@ -1,8 +1,8 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.List;
 
-import RTS.Resource;
+import RTS.Game.Resource;
 
 
 public class WoodenCabin extends Building {
@@ -12,7 +12,6 @@ public class WoodenCabin extends Building {
 
     @Override
     public void production(List<Resource> ressources) {
-        //System.out.println("Wooden Cabin produces 2 wood, 2 food");
         for (Resource ressource : ressources) {
             if (ressource.getName().equals("Wood")) {
                 ressource.addAmount(2);

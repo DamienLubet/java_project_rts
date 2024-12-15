@@ -5,18 +5,14 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import RTS.Game.Event;
 import RTS.Game.GameManager;
+import RTS.Game.building.Building;
+import RTS.Game.building.BuildingFactory;
 import RTS.View.View;
-import RTS.building.Building;
-import RTS.building.BuildingFactory;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.scene.Scene;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 
 public class Controller {
 
@@ -37,14 +33,11 @@ public class Controller {
 
     // Initialise le contrôleur et attache les éléments de la vue
     private void initializeView() {
-        System.out.println("Affichage des bâtiments disponible...");
         List<String> buildingImages = loadBuildingImages("/Sprites/Buildings");
         Platform.runLater(() -> {
             view.displayBuildings(buildingImages);
             view.displayResources(model.getRessources());
             view.drawMap(model.getMap());
-            //view.addCanvasClickListener(model);
-        
         });
         
         clickOnMap();
@@ -52,27 +45,27 @@ public class Controller {
 
     }
 
-        // Charge dynamiquement les chemins des images des bâtiments
-        private List<String> loadBuildingImages(String directoryPath) {
-            List<String> imagePaths = new ArrayList<>();
-            try {
-                URL resource = getClass().getResource(directoryPath);
-                if (resource != null) {
-                    File folder = new File(resource.toURI());
-                    if (folder.isDirectory()) {
-                        File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
-                        if (files != null) {
-                            for (File file : files) {
-                                imagePaths.add(directoryPath + "/" + file.getName());
-                            }
+    // Charge dynamiquement les chemins des images des bâtiments
+    private List<String> loadBuildingImages(String directoryPath) {
+        List<String> imagePaths = new ArrayList<>();
+        try {
+            URL resource = getClass().getResource(directoryPath);
+            if (resource != null) {
+                File folder = new File(resource.toURI());
+                if (folder.isDirectory()) {
+                    File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
+                    if (files != null) {
+                        for (File file : files) {
+                            imagePaths.add(directoryPath + "/" + file.getName());
                         }
                     }
                 }
-            } catch (Exception e) {
-                System.err.println("Erreur lors du chargement des images des bâtiments : " + e.getMessage());
             }
-            return imagePaths;
+        } catch (Exception e) {
+            System.err.println("Erreur lors du chargement des images des bâtiments : " + e.getMessage());
         }
+        return imagePaths;
+    }
 
     /* *********************************************************************
                               Event Handlers
@@ -89,7 +82,7 @@ public class Controller {
                 String selectedBuilding = view.getSelectedBuilding();
                 
                 if(selectedBuilding == null){
-                    System.out.println("Affichage des informations...");
+                    // Afficher les informations du bâtiment
                     try{
                         Building building = model.getBuildingAt(x, y);
                         showBuildingInfo(building);
@@ -98,7 +91,7 @@ public class Controller {
                         view.messageAlert("Erreur lors de l'affichage des informations :", e.getMessage());
                     }}
                 else{
-                    System.out.println("Construction d'un bâtiment...");
+                    // Construction du bâtiment
                     try{
                         String buildingName = selectedBuilding.substring(selectedBuilding.lastIndexOf("/") + 1, selectedBuilding.lastIndexOf("."));
                         model.build(buildingName, x, y );
@@ -126,8 +119,7 @@ public class Controller {
         }
 
         view.initializeBuildingInfo(building.getName(), building.getNumberResident(), building.getNumberWorker());
-        view.showBuildingInformation();
-        residentAction(building);
+        BuildingInfoAction(building);
     }
 
     // Gère les événements de déplacement de la souris sur la carte
@@ -177,8 +169,8 @@ public class Controller {
         });
     }
 
-    public void residentAction(Building building){
-        
+    // Gère les événements de clic sur les boutons de l'interface de gestion des bâtiments
+    public void BuildingInfoAction(Building building){
         view.incrementResidents(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
@@ -203,7 +195,6 @@ public class Controller {
             @Override
             public void handle(ActionEvent event) {
                 try{
-                    System.out.println("Ajout d'un travailleur");
                     model.addWorker(building);
                 } catch(IllegalArgumentException e){
                     view.messageAlert("Erreur lors de la gestion des travailleurs", e.getMessage());
@@ -224,7 +215,7 @@ public class Controller {
             @Override
             public void handle(ActionEvent event) {
                     model.destructBuilding(building);
-                    view.closeBuildingInformation();
+                    view.closeBuildingInfo();
             }
         });
         

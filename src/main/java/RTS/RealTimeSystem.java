@@ -2,6 +2,7 @@ package RTS;
 
 import RTS.Controller.Controller;
 import RTS.Game.GameManager;
+import RTS.Game.Map;
 import RTS.View.View;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -22,19 +23,31 @@ public class RealTimeSystem extends Application {
         });
         inputThread.setDaemon(true);
         inputThread.start();
-
-        // Lancer un thread pour envoyer automatiquement la commande 'run'
+        
         Thread autoRunThread = new Thread(() -> {
-            while (true) {
+            while (!Thread.currentThread().isInterrupted()) { 
                 try {
-                    Thread.sleep(3000); // Attendre 3 secondes avant chaque actualisation
-                    Platform.runLater(() -> gameManager.update()); // Mise à jour du modèle sur le thread FX
+                    Thread.sleep(3000); 
+                    Platform.runLater(() -> {
+                        gameManager.update();
+                    });
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    Thread.currentThread().interrupt();
+                    break; // Sort de la boucle
                 }
             }
         });
         autoRunThread.setDaemon(true);
         autoRunThread.start();
+    
+        // Fermer l'application proprement
+        stage.setOnCloseRequest(event -> {
+            System.out.println("Fermeture de l'application...");
+            autoRunThread.interrupt();
+            Platform.exit();
+            System.exit(0); 
+        });
     }
+
+
 }
