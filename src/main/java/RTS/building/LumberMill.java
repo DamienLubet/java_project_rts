@@ -5,8 +5,8 @@ import java.util.List;
 import RTS.Resource;
 
 public class LumberMill extends Building {
-    public LumberMill(){
-        super("LumberMill", 3, 3, 4, 0, 10);
+    public LumberMill(int x, int y) {
+        super("LumberMill", x, y, 3, 3, 4, 0, 10);
     }
 
     @Override

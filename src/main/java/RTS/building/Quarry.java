@@ -5,8 +5,8 @@ import java.util.List;
 import RTS.Resource;
 
 public class Quarry extends Building {
-    public Quarry(){
-        super("Quarry", 2, 2, 2, 2, 30);
+    public Quarry(int x, int y) {
+        super("Quarry", x, y, 2, 2, 2, 2, 30);
     }
 
     @Override

@@ -1,4 +1,4 @@
-package RTS.Model;
+package RTS.Game;
 
 import RTS.View.Observer;
 

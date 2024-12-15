@@ -7,14 +7,12 @@ public class Map {
     private final int width;
     private final int height;
     private final Building[][] map;
-    private final int[][] tiles; // Matrice des tuiles (0 = libre, 1 = occupée)
 
     // Constructeur pour initialiser la carte
     public Map(int width, int height) {
         this.width = width;
         this.height = height;
         this.map = new Building[width][height];
-        this.tiles = new int[width][height];
     }
 
     /* *********************************************************************
@@ -35,10 +33,9 @@ public class Map {
     public int getHeight() {
         return height;
     }
-
-    // Retourne la matrice des tuiles (utile pour l'affichage ou d'autres opérations)
-    public int[][] getMapLayout() {
-        return tiles;
+    
+    public Building getBuildingAt(int x, int y) {
+        return map[x][y];
     }
 
     /* *********************************************************************
@@ -46,7 +43,9 @@ public class Map {
        ********************************************************************* */
 
     // Ajouter un bâtiment à la carte
-    public void addBuilding(Building building, int x, int y) {
+    public void addBuilding(Building building) {
+        int x = building.getX();
+        int y = building.getY();
         int buildingWidth = building.size()[0];
         int buildingHeight = building.size()[1];
 
@@ -86,11 +85,21 @@ public class Map {
         for (int i = x; i < x + buildingWidth; i++) {
             for (int j = y; j < y + buildingHeight; j++) {
                 map[i][j] = building;
-                tiles[i][j] = 1; // Marque la tuile comme occupée
             }
         }
     }
 
+    public void removeBuilding(Building building) {
+        int x = building.getX();
+        int y = building.getY();
+        for (int i = x; i < building.getWidth(); i++) {
+            for (int j = y; j < building.getHeight(); j++) {
+                if (map[i][j] == building) {
+                    map[i][j] = null;
+                }
+            }
+        }
+    }
     /* *********************************************************************
                               AFFICHAGE DE LA CARTE
        ********************************************************************* */

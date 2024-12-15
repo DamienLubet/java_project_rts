@@ -5,8 +5,8 @@ import java.util.List;
 import RTS.Resource;
 
 public class Farm extends Building {
-    public Farm(){
-        super("Farm", 3, 3, 2, 5, 3);
+    public Farm(int x, int y) {
+        super("Farm", x, y, 3, 3, 2, 5, 3);
     }
     
     @Override

@@ -1,7 +1,7 @@
 package RTS;
 
 import RTS.Controller.Controller;
-import RTS.Model.Model;
+import RTS.Game.GameManager;
 import RTS.View.View;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -14,7 +14,7 @@ public class RealTimeSystem extends Application {
         System.out.println("Démarrage de l'application...");
         View view = new View(stage);
         stage.setTitle("Real Time Strategy Game");
-        Model gameManager = Model.getInstance(new Map(20, 20));
+        GameManager gameManager = GameManager.getInstance(new Map(20, 20));
 
         Thread inputThread = new Thread(() -> {
             System.out.println("Lancement du thread de lecture des commandes...");
@@ -28,7 +28,7 @@ public class RealTimeSystem extends Application {
             while (true) {
                 try {
                     Thread.sleep(3000); // Attendre 3 secondes avant chaque actualisation
-                    Platform.runLater(() -> gameManager.updateResources()); // Mise à jour du modèle sur le thread FX
+                    Platform.runLater(() -> gameManager.update()); // Mise à jour du modèle sur le thread FX
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }

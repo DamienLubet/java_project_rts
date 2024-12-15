@@ -5,8 +5,8 @@ import java.util.List;
 import RTS.Resource;
 
 public class ToolFactory extends Building {
-    public ToolFactory(){
-        super("ToolFactory", 4, 3, 8, 0, 12);
+    public ToolFactory(int x, int y) {
+        super("ToolFactory", x, y, 4, 3, 8, 0, 12);
     }
     
     @Override

@@ -1,9 +1,9 @@
 package RTS.View;
 
-import RTS.Model.Model;
+import RTS.Game.GameManager;
 
 public interface Observer {
 
-    void update(Model model);
+    void update(GameManager model);
     
 }
