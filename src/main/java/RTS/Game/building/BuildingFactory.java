@@ -1,20 +1,53 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.List;
 
-import RTS.Map;
-import RTS.Resource;
+import RTS.Game.Resource;
 
 public class BuildingFactory {
     // build a building at the given coordinates on the map
     // if the required resources are available
     // and if it's possible to build the building at the given coordinates
-    public static Building build(String buildingName, List<Resource> ressources, Map map, int x, int y) {
+    public static Building build(String buildingName, int x, int y) {
+       switch (buildingName) {
+        case "WoodenCabin":
+            return new WoodenCabin(x, y);
+
+        case "SteelMill":
+            return new SteelMill(x, y);
+
+        case "CementPlant":
+            return new CementPlant(x, y);
+        
+        case "ToolFactory":
+            return new ToolFactory(x, y);
+            
+        case "ApartmentBuilding":
+            return new ApartmentBuilding(x, y);
+            
+        case "Farm":
+            return new Farm(x, y);
+
+        case "House":
+            return new House(x, y);
+
+        case "Quarry":
+            return new Quarry(x, y);
+
+        case "LumberMill":
+            return new LumberMill(x, y);
+
+        default:
+            return null;
+        }
+    }
+
+    public static boolean manageResources(Building building, List<Resource> resources) {
         Resource wood = null;
         Resource stone = null;
 
         //Find resources to build the building
-        for (Resource ressource : ressources) {
+        for (Resource ressource : resources) {
             if (ressource.getName().equals("Wood")) {
                 wood = ressource;
             }
@@ -24,76 +57,62 @@ public class BuildingFactory {
         }
         int requiredWood = 0;
         int requiredStone = 0;
-        Building building = null;
 
         try {
-            switch (buildingName) {
+            switch (building.getName()) {
                 case "WoodenCabin":
                     requiredWood = 1;
-                    building = new WoodenCabin();
                     break;
 
                 case "SteelMill":
                     requiredWood = 100;
                     requiredStone = 50;
-                    building = new SteelMill();
                     break;
 
                 case "CementPlant":
                     requiredWood = 50;
                     requiredStone = 50;
-                    building = new CementPlant();
                     break;
 
                 case "ToolFactory":
                     requiredWood = 50;
                     requiredStone = 50;
-                    building = new ToolFactory();
                     break;
 
                 case "ApartmentBuilding":
                     requiredWood = 50;
                     requiredStone = 50;
-                    building = new ApartmentBuilding();
                     break;
 
                 case "Farm":
                     requiredWood = 5;
                     requiredStone = 5;
-                    building = new Farm();
                     break;
 
                 case "House":
                     requiredWood = 2;
                     requiredStone = 2;
-                    building = new House();
                     break;
 
                 case "Quarry":
                     requiredWood = 50;
-                    building = new Quarry();
                     break;
 
                 case "LumberMill":
                     requiredWood = 50;
                     requiredStone = 50;
-                    building = new LumberMill();
                     break;
 
                 default:
-                    System.out.println("Building not found.");
-                    return null;
+                    return false;
             }
 
-            map.addBuilding(building, x, y);
-            // Vérifier les ressources disponibles
+            
             if ((wood != null && wood.getQuantity() < requiredWood) ||
                 (stone != null && stone.getQuantity() < requiredStone)) {
-                System.out.println("Not enough resources to build " + buildingName);
-                return null;
+                throw new IllegalArgumentException("Ressources insuffisantes pour construire le bâtiment.");
             }
 
-            // Déduire les ressources après validation
             if (requiredWood > 0) {
                 wood.removeAmount(requiredWood);
             }
@@ -101,11 +120,10 @@ public class BuildingFactory {
                 stone.removeAmount(requiredStone);
             }
 
-            return building;
+            return true;
 
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(e.getMessage());
-            
         }
     }
 }

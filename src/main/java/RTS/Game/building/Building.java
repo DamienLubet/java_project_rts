@@ -1,33 +1,48 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import RTS.Resident;
-import RTS.Resource;
+import RTS.Game.Resident;
+import RTS.Game.Resource;
 
 public class Building {
     private final String name;
+    private final int x; // Position x du bâtiment
+    private final int y; // Position y du bâtiment
     private final int width;
     private final int height;
     private int timeToBuild;
+    private int initialTimeToBuild;
     private int numberWorkers;
     private int numberResident;
     private int minWorker;
     private int minResident;
+    private int maxWorker;
+    private int maxResident;
     private boolean isBuilt = false;
     private List<Resident> residents;
+    private List<Resident> workers;
 
-    public Building(String name, int width, int height, int timeToBuild, int minWorker, int minResident){
+    public Building(String name, int x, int y, int width, int height, int timeToBuild, int Resident, int Worker){
         this.name = name;
+        this.x = x;
+        this.y = y;
         this.width = width;
         this.height = height;
+        this.initialTimeToBuild = timeToBuild;
         this.timeToBuild = timeToBuild;
-        this.minWorker = minWorker;
-        this.minResident = minResident;
+        this.minWorker = Worker / 2;
+        if(name.equals("Quarry")){
+            this.minWorker = 6;
+        }
+        this.minResident = Resident / 2;
+        this.maxWorker = Worker;
+        this.maxResident = Resident;
         this.numberWorkers = 0;
         this.numberResident = 0;
         residents = new ArrayList<>();
+        workers = new ArrayList<>();
     }
 
     public boolean consumption(List<Resource> ressource){
@@ -44,24 +59,33 @@ public class Building {
         // Override this method in subclasses
     }
 
-    public void addWorker(int number){
-        this.numberWorkers += number;
-    }
-
-    public void removeWorker(int number){
-        if(number > this.numberWorkers){
-            this.numberWorkers = 0;
+    public void addWorker(Resident worker){
+        if(this.numberWorkers < this.maxWorker){
+            this.numberWorkers += 1;
+            workers.add(worker);
+            worker.setWorkAt(this);
         }
-        this.numberWorkers -= number;
     }
+    
+    public void removeWorker(Resident worker){
+        if(this.numberWorkers > this.minWorker){
+            this.numberWorkers -= 1;
+            workers.remove(worker);
+            worker.setStopWorking();
+        }
+    }
+    
 
     public void addResident(Resident resident){
-        this.numberResident += 1;
-        residents.add(resident);
+        if(this.numberResident < this.maxResident){
+            this.numberResident += 1;
+            residents.add(resident);
+        }
+        
     }
 
     public void removeResident(Resident resident){
-        if(this.numberResident > 0){
+        if(this.numberResident > this.minResident){
             this.numberResident -= 1;
             residents.remove(resident);
         }
@@ -84,7 +108,6 @@ public class Building {
             timeToBuild--;
         }
         if(timeToBuild == 0){
-            //System.out.println("is ready to use");
             isBuilt = true;
         }
     }
@@ -105,8 +128,20 @@ public class Building {
         return minResident;
     }
 
+    public int getMaxWorker(){
+        return maxWorker;
+    }
+
+    public int getMaxResident(){
+        return maxResident;
+    }
+
     public List<Resident> getResidents(){
         return residents;
+    }
+
+    public List<Resident> getWorkers(){
+        return workers;
     }
 
     public int getWidth(){
@@ -119,5 +154,17 @@ public class Building {
 
     public int getTimeToBuild(){
         return timeToBuild;
+    }
+
+    public int getInitialTimeToBuild(){
+        return initialTimeToBuild;
+    }
+
+    public int getX(){
+        return x;
+    }
+    
+    public int getY(){
+        return y;
     }
 }

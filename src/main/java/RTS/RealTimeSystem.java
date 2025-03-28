@@ -1,7 +1,8 @@
 package RTS;
 
 import RTS.Controller.Controller;
-import RTS.Model.Model;
+import RTS.Game.GameManager;
+import RTS.Game.Map;
 import RTS.View.View;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -14,7 +15,7 @@ public class RealTimeSystem extends Application {
         System.out.println("Démarrage de l'application...");
         View view = new View(stage);
         stage.setTitle("Real Time Strategy Game");
-        Model gameManager = Model.getInstance(new Map(20, 20));
+        GameManager gameManager = GameManager.getInstance(new Map(20, 20));
 
         Thread inputThread = new Thread(() -> {
             System.out.println("Lancement du thread de lecture des commandes...");
@@ -22,19 +23,31 @@ public class RealTimeSystem extends Application {
         });
         inputThread.setDaemon(true);
         inputThread.start();
-
-        // Lancer un thread pour envoyer automatiquement la commande 'run'
+        
         Thread autoRunThread = new Thread(() -> {
-            while (true) {
+            while (!Thread.currentThread().isInterrupted()) { 
                 try {
-                    Thread.sleep(3000); // Attendre 3 secondes avant chaque actualisation
-                    Platform.runLater(() -> gameManager.updateResources()); // Mise à jour du modèle sur le thread FX
+                    Thread.sleep(3000); 
+                    Platform.runLater(() -> {
+                        gameManager.update();
+                    });
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    Thread.currentThread().interrupt();
+                    break; // Sort de la boucle
                 }
             }
         });
         autoRunThread.setDaemon(true);
         autoRunThread.start();
+    
+        // Fermer l'application proprement
+        stage.setOnCloseRequest(event -> {
+            System.out.println("Fermeture de l'application...");
+            autoRunThread.interrupt();
+            Platform.exit();
+            System.exit(0); 
+        });
     }
+
+
 }

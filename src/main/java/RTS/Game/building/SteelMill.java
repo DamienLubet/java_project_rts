@@ -1,17 +1,16 @@
-package RTS.building;
+package RTS.Game.building;
 
 import java.util.List;
 
-import RTS.Resource;
+import RTS.Game.Resource;
 
 public class SteelMill extends Building {
-    public SteelMill(){
-        super("SteelMill", 4, 3, 6, 0, 40);
+    public SteelMill(int x, int y) {
+        super("SteelMill", x, y, 4, 3, 6, 0, 40);
     }
     
     @Override
     public boolean consumption(List<Resource> ressources) {
-        //System.out.println("Steel Mill consumes 4 iron, 2 coal");
         Resource iron = null;
         Resource coal = null;
         for(Resource ressource : ressources){
@@ -40,7 +39,6 @@ public class SteelMill extends Building {
         if(!consumption(ressources)){
             return;
         }
-        //System.out.println("Steel Mill produces 4 steel");
         for (Resource ressource : ressources) {
             if (ressource.getName().equals("Steel")) {
                 ressource.addAmount(4);
